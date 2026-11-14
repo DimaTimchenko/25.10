@@ -1,34 +1,238 @@
-
 <!DOCTYPE html>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>text text text</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-    <div class="page">
-
+<html lang="uk">
+    <head>
+        <meta charset="utf-8">
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+        <meta content="#0c0c0c" name="theme-color">
+        <title>AI World</title>
+        <link href="style.css" rel="stylesheet">
+    </head>
+    <body id="top" class="home-page">
+        <div class="galaxy-transition" aria-hidden="true"></div>
         <header>
-            <img src="image.png">
-            <p>text text text</p>
-        </header>
-
-        <div class="content">
-
-            <nav>
-                <a>text</a>
+            <h2>AI World</h2>
+            <nav aria-label="Основна навігація">
+                <a aria-current="page" href="index.html" class="blue">Головна</a>
+                <a href="how.html" class="pink">Як працює ШІ</a>
+                <a href="study.html" class="purple">Навчання</a>
+                <a href="advantages.html" class="green">Переваги</a>
+                <a href="risks.html" class="gold">Ризики</a>
             </nav>
-
-            <main>text text text</main>
-
-            <aside>text text text</aside>
-
-        </div>
-
-        <footer>text text text</footer>
-
-    </div>
-
-</body>
+        </header>
+        <main class="main home-hero">
+            <div class="hero-content">
+                <p class="hero-label">ВІДКРИВАЙ СВІТ ТЕХНОЛОГІЙ</p>
+                <h1>Світ штучного інтелекту</h1>
+                <p>Штучний інтелект уже став частиною нашого життя. Він допомагає навчатися, працювати та створювати щось нове. Але чи завжди він корисний?</p>
+                <a class="button" href="#about">До матеріалів <span aria-hidden="true">↓</span></a>
+            </div>
+        </main>
+        <section class="hero-bridge" aria-hidden="true">
+            <div class="space-band">
+                <div class="space-stars layer-one"></div>
+                <div class="space-stars layer-two"></div>
+                <div class="space-nebula"></div>
+                <div class="planet planet-one"></div>
+                <div class="planet planet-two"></div>
+                <div class="planet planet-three"></div>
+                <svg class="constellation-map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                    <g class="star-lines">
+                        <path d="M220 760 L300 560 L380 375 L450 205 L520 375 L600 560 L680 760"/>
+                        <path d="M300 560 L600 560"/>
+                        <path d="M965 250 L1275 250 M1120 250 L1120 760 M965 760 L1275 760"/>
+                    </g>
+                    <g class="constellation-points">
+                        <circle cx="220" cy="760" r="7"/>
+                        <circle cx="300" cy="560" r="6"/>
+                        <circle cx="380" cy="375" r="7"/>
+                        <circle cx="450" cy="205" r="9"/>
+                        <circle cx="520" cy="375" r="7"/>
+                        <circle cx="600" cy="560" r="6"/>
+                        <circle cx="680" cy="760" r="7"/>
+                        <circle cx="965" cy="250" r="7"/>
+                        <circle cx="1120" cy="250" r="9"/>
+                        <circle cx="1275" cy="250" r="7"/>
+                        <circle cx="1120" cy="410" r="7"/>
+                        <circle cx="1120" cy="590" r="7"/>
+                        <circle cx="965" cy="760" r="7"/>
+                        <circle cx="1120" cy="760" r="9"/>
+                        <circle cx="1275" cy="760" r="7"/>
+                    </g>
+                </svg>
+            </div>
+        </section>
+        <section class="about blue" id="about">
+            <h2>Що таке ШІ?</h2>
+            <p>Штучний інтелект — це технологія, яка дозволяє комп'ютерам виконувати завдання, що раніше потребували людського мислення. Наприклад, розпізнавати зображення, відповідати на запитання або створювати тексти.</p>
+        </section>
+        <section class="everyday pink">
+            <h2>Де ми зустрічаємо ШІ щодня?</h2>
+            <p class="section-intro">Штучний інтелект не обмежується чатботами. Багато знайомих сервісів уже використовують алгоритми для аналізу даних, пошуку закономірностей і зручної взаємодії з людиною.</p>
+            <div class="content-grid">
+                <article class="info-card blue">
+                    <h3>У смартфоні</h3>
+                    <p>Камера може автоматично покращувати фотографії, клавіатура — пропонувати наступне слово, а голосовий помічник — розпізнавати запитання. Усе це різні приклади застосування технологій ШІ.</p>
+                </article>
+                <article class="info-card pink">
+                    <h3>У пошуку інформації</h3>
+                    <p>Пошукові системи допомагають знаходити потрібні сторінки, виправляти помилки в запитах і групувати результати. Водночас корисно перевіряти джерело, а не довіряти першій відповіді.</p>
+                </article>
+                <article class="info-card purple">
+                    <h3>У перекладі</h3>
+                    <p>Системи машинного перекладу допомагають зрозуміти іншомовний текст, підібрати формулювання або потренувати вимову. Іноді переклад потрібно уточнювати, особливо якщо важливий контекст.</p>
+                </article>
+                <article class="info-card green">
+                    <h3>У рекомендаціях</h3>
+                    <p>Музичні й відеосервіси можуть пропонувати нові матеріали на основі попередніх вподобань. Такі рекомендації економлять час, але не завжди показують усе різноманіття доступного контенту.</p>
+                </article>
+            </div>
+        </section>
+        <section class="models purple">
+            <h2>Відомі системи ШІ</h2>
+            <p>Ось декілька популярних прикладів.</p>
+            <div class="model blue">
+                <img alt="ChatGPT" loading="lazy" src="images/openai.png">
+                <div>
+                    <h3>ChatGPT</h3>
+                    <p>Чатбот від OpenAI. Може пояснювати теми, писати тексти, допомагати з кодом та відповідати на запитання.</p>
+                </div>
+            </div>
+            <div class="model pink">
+                <img alt="DeepSeek" loading="lazy" src="images/deepseek.png">
+                <div>
+                    <h3>DeepSeek</h3>
+                    <p>Система ШІ, яку використовують для роботи з текстами, програмування та розв'язування різних задач.</p>
+                </div>
+            </div>
+            <div class="model purple">
+                <img alt="Claude" loading="lazy" src="images/claude.png">
+                <div>
+                    <h3>Claude</h3>
+                    <p>Штучний інтелект від Anthropic. Допомагає аналізувати документи, пояснювати інформацію та писати тексти.</p>
+                </div>
+            </div>
+        </section>
+        <section class="possibilities green">
+            <h2>Що вміють сучасні системи?</h2>
+            <p class="section-intro">Можливості ШІ різні: одна модель краще працює з текстом, інша — із зображеннями, а ще інша може аналізувати числові дані. Результат залежить від завдання, якості даних та способу використання.</p>
+            <div class="content-grid">
+                <article class="info-card gold">
+                    <h3>Пояснювати складне</h3>
+                    <p>Можна попросити пояснення простою мовою, приклади для кращого розуміння або короткий план великої теми. Найкраще ставити уточнювальні запитання, якщо відповідь здається неповною.</p>
+                </article>
+                <article class="info-card blue">
+                    <h3>Допомагати у творчості</h3>
+                    <p>ШІ може пропонувати ідеї для історії, структуру презентації, назви проєкту чи варіанти дизайну. Остаточний вибір і відповідальність за результат залишаються за людиною.</p>
+                </article>
+                <article class="info-card pink">
+                    <h3>Шукати закономірності</h3>
+                    <p>Під час аналізу великих наборів даних системи знаходять повторювані зв'язки, які можуть бути корисними для дослідження. Але виявлена закономірність ще не означає причинно-наслідковий зв'язок.</p>
+                </article>
+            </div>
+        </section>
+        <section class="reading-section gold">
+            <h2>Чому важливо мислити самостійно?</h2>
+            <div class="reading-panel">
+                <p>Навіть дуже переконлива відповідь штучного інтелекту може містити неточності. Система формує результат на основі вивчених закономірностей, тому інколи помиляється в датах, іменах або деталях. Це особливо важливо пам'ятати під час підготовки навчальних робіт.</p>
+                <p>Використовуй ШІ як помічника, а не як єдине джерело знань. Порівнюй відповіді з підручниками, перевіреними сайтами та поясненнями вчителя. Якщо йдеться про здоров'я, фінанси або безпеку, звертайся до фахівців.</p>
+                <p>На цьому сайті можна дізнатися, <a href="how.html">як працюють моделі</a>, <a href="study.html">як застосовувати їх у навчанні</a>, <a href="advantages.html">яку користь вони приносять</a> і <a href="risks.html">про які ризики варто знати</a>.</p>
+            </div>
+        </section>
+        <footer>
+            <div class="lava-scene" aria-hidden="true">
+                <div class="plasma-nebula"></div>
+                <div class="lava-base"></div>
+                <svg class="plasma-waves" viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <path class="plasma-wave-one" d="M0 65 C170 10 290 128 470 62 S760 10 940 72 S1240 10 1440 70 V160 H0 Z"/>
+                    <path class="plasma-wave-two" d="M0 91 C190 30 290 140 510 88 S800 26 1030 87 S1280 45 1440 98 V160 H0 Z"/>
+                    <path class="plasma-crest" d="M0 65 C170 10 290 128 470 62 S760 10 940 72 S1240 10 1440 70"/>
+                </svg>
+                <div class="cosmic-sparks"></div>
+                <div class="lava-bubble bubble-one"></div>
+                <div class="lava-bubble bubble-two"></div>
+                <div class="lava-bubble bubble-three"></div>
+                                <svg class="terminator-hand" viewBox="0 0 260 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hand-skin" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#f6d3b5"/>
+                            <stop offset=".55" stop-color="#e9ae86"/>
+                            <stop offset="1" stop-color="#c98862"/>
+                        </linearGradient>
+                        <linearGradient id="hand-finger" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#f4c9a6"/>
+                            <stop offset="1" stop-color="#d9976f"/>
+                        </linearGradient>
+                        <linearGradient id="hand-lava-light" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#ff8a2b" stop-opacity="0"/>
+                            <stop offset="1" stop-color="#ff6c1d" stop-opacity=".75"/>
+                        </linearGradient>
+                        <clipPath id="hand-clip">
+                            <path d="M48 420 L50 300 C48 270 52 245 62 225 C72 195 74 150 72 100 C71 55 82 28 100 28 C118 28 128 55 126 100 C125 125 124 140 124 158 C140 148 170 146 190 156 C212 166 222 190 218 222 C216 250 205 275 190 290 C182 300 180 330 182 420 Z"/>
+                        </clipPath>
+                    </defs>
+                    <path d="M48 420 L50 300 C48 270 52 245 62 225 C72 195 74 150 72 100 C71 55 82 28 100 28 C118 28 128 55 126 100 C125 125 124 140 124 158 C140 148 170 146 190 156 C212 166 222 190 218 222 C216 250 205 275 190 290 C182 300 180 330 182 420 Z" fill="url(#hand-skin)"/>
+                    <g clip-path="url(#hand-clip)">
+                        <path d="M48 220 C60 200 66 160 66 100 L80 100 C82 160 78 215 96 240 C80 262 66 290 60 330 L48 330 Z" fill="#b97753" opacity=".35"/>
+                        <rect x="40" y="290" width="160" height="130" fill="url(#hand-lava-light)"/>
+                    </g>
+                    <g fill="none" stroke="#4a2c1f" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+                        <path d="M76 70 C75 95 76 125 79 150"/>
+                        <path d="M81 62 C80 92 81 128 85 160"/>
+                        <path d="M86 58 C85 90 86 128 91 168"/>
+                        <path d="M74 175 C78 200 84 218 94 232"/>
+                        <path d="M70 195 C76 220 86 238 98 250"/>
+                        <path d="M68 215 C74 238 84 256 96 268"/>
+                        <path d="M66 240 C72 262 82 280 94 292"/>
+                        <path d="M112 70 C113 95 112 120 110 142"/>
+                        <path d="M118 80 C119 100 118 122 116 140"/>
+                    </g>
+                    <path d="M70 222 C86 232 108 240 126 238" fill="none" stroke="#14100f" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M124 160 C150 150 185 152 200 168 C210 180 200 198 180 202 C160 206 135 204 124 196 Z" fill="url(#hand-finger)" stroke="#14100f" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M120 200 C148 196 185 200 208 206 C222 214 216 236 196 242 C170 248 140 246 122 236 Z" fill="url(#hand-finger)" stroke="#14100f" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M122 240 C150 238 182 242 204 248 C216 256 210 276 192 281 C168 286 142 284 126 276 Z" fill="url(#hand-finger)" stroke="#14100f" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M130 282 C152 282 176 284 190 288 C198 296 190 310 176 314 C158 318 142 314 132 308 Z" fill="url(#hand-finger)" stroke="#14100f" stroke-width="4" stroke-linejoin="round"/>
+                    <g fill="none" stroke="#4a2c1f" stroke-width="1.4" stroke-linecap="round" opacity=".65">
+                        <path d="M150 160 C158 168 166 170 176 170"/>
+                        <path d="M148 166 C156 175 166 177 180 176"/>
+                        <path d="M154 210 C162 218 172 220 186 218"/>
+                        <path d="M152 216 C160 225 172 227 190 224"/>
+                        <path d="M156 252 C164 259 174 261 188 259"/>
+                        <path d="M150 288 C158 294 168 296 178 295"/>
+                        <path d="M186 172 C192 180 192 190 186 197"/>
+                        <path d="M200 214 C206 222 206 230 200 237"/>
+                        <path d="M196 254 C201 260 200 268 195 274"/>
+                    </g>
+                    <path d="M48 420 L50 300 C48 270 52 245 62 225 C72 195 74 150 72 100 C71 55 82 28 100 28 C118 28 128 55 126 100 C125 125 124 140 124 158 C140 148 170 146 190 156 C212 166 222 190 218 222 C216 250 205 275 190 290 C182 300 180 330 182 420" fill="none" stroke="#14100f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M90 36 C100 30 112 34 116 48" fill="none" stroke="#fff6ea" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+                </svg>
+                <div class="lava-front"></div>
+            </div>
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a class="footer-logo" href="index.html"><span class="footer-star">✦</span> AI World</a>
+                    <p>Твій путівник у світі штучного інтелекту. Дізнавайся, досліджуй та відкривай нові можливості.</p>
+                    <span class="footer-note">Майбутнє починається з цікавості</span>
+                </div>
+                <div class="footer-navigation">
+                    <h3>Досліджуй</h3>
+                    <nav aria-label="Навігація внизу сторінки" class="footer-links">
+                        <a href="index.html" class="blue">Головна</a>
+                        <a href="how.html" class="pink">Як працює ШІ</a>
+                        <a href="study.html" class="purple">Навчання</a>
+                        <a href="advantages.html" class="green">Переваги</a>
+                        <a href="risks.html" class="gold">Ризики</a>
+                    </nav>
+                </div>
+                <div class="footer-action">
+                    <h3>Продовжуй відкривати</h3>
+                    <p>Кожна нова тема — ще один крок до розуміння технологій.</p>
+                    <a class="back-to-top" href="#top">↑ На початок</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 AI World</span>
+                <span>Навчайся • Досліджуй • Перевіряй</span>
+            </div>
+        </footer>
+    </body>
+</html>
