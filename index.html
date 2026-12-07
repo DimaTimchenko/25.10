@@ -1,307 +1,63 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Каталог фильмов</title>
-    <style>
-        body {
-            font-family: Arial;
-        }
-
-        button, select {
-            padding: 8px;
-            margin: 5px;
-        }
-
-        .films {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 10px;
-        }
-
-        .film {
-            border: 1px solid gray;
-            padding: 10px;
-            height: 550px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .film:hover {
-            background: #eeeeee;
-        }
-
-        .film img {
-            width: 100%;
-            height: 200px;
-            object-fit: contain;
-        }
-
-        .film h2 {
-            font-size: 20px;
-        }
-
-        .film p {
-            font-size: 14px;
-        }
-
-        .film ul {
-            font-size: 14px;
-            padding-left: 20px;
-        }
-
-        .green {
-            color: green;
-        }
-
-        .orange {
-            color: orange;
-        }
-
-        .status {
-            margin-top: auto;
-        }
-    </style>
+    <title>Registration</title>
 </head>
 <body>
+    <h2>Registration</h2>
+    <form onsubmit="signUp(); return false;">
+        <p>Email:<br>
+            <input type="text" id="email">
+            <span id="emailError"></span>
+        </p>
+        <p>Password:<br>
+            <input type="password" id="password">
+            <span id="passwordError"></span>
+        </p>
+        <p>Repeat:<br>
+            <input type="password" id="repeat">
+            <span id="repeatError"></span>
+        </p>
+        <button type="submit">Sign Up</button>
+    </form>
 
-<h1>Каталог фильмов</h1>
-
-<button onclick="filterFilms('all')">Все</button>
-<button onclick="filterFilms('yes')">Просмотренные</button>
-<button onclick="filterFilms('no')">Не просмотренные</button>
-
-<select onchange="sortFilms(this.value)">
-    <option value="name">По названию</option>
-    <option value="year">По году</option>
-    <option value="rating">По рейтингу</option>
-</select>
-
-<div class="result"></div>
-
-<script class="template" type="text/template">
-    <h2>Статистика</h2>
-    <p>Всего фильмов: {{total}}</p>
-    <p>Просмотрено: {{viewed}}</p>
-    <p>Средний рейтинг: {{average}}</p>
-
-    <div class="films">
-        {{#films}}
-        <div class="film">
-            <img src="{{poster}}" alt="{{name}}">
-
-            <h2>{{name}}</h2>
-            <p>Год: {{year}}</p>
-            <p>Жанр: {{genre}}</p>
-            <p class="{{color}}">Рейтинг: {{rating}}</p>
-            <p>{{description}}</p>
-
-            <b>Актеры:</b>
-            <ul>
-                {{#actors}}
-                <li>{{.}}</li>
-                {{/actors}}
-            </ul>
-
-            <div class="status">
-                {{#watched}}
-                <p>Просмотрен</p>
-                {{/watched}}
-
-                {{^watched}}
-                <p>Не просмотрен</p>
-                {{/watched}}
-            </div>
-        </div>
-        {{/films}}
-    </div>
-</script>
-
-<script src="mustache.min.js"></script>
-
-<script>
-    let films = [
-        {
-            name: "Терминатор",
-            year: 1984,
-            genre: "Фантастика",
-            rating: 8.1,
-            poster: "images/terminator.jpg",
-            description: "Робот из будущего прибывает в прошлое.",
-            watched: true,
-            actors: ["Арнольд Шварценеггер", "Линда Хэмилтон", "Майкл Бин"]
-        },
-        {
-            name: "Назад в будущее",
-            year: 1985,
-            genre: "Приключения",
-            rating: 8.5,
-            poster: "images/bttf.jpg",
-            description: "Парень попадает в прошлое на машине времени.",
-            watched: true,
-            actors: ["Майкл Джей Фокс", "Кристофер Ллойд", "Лиа Томпсон"]
-        },
-        {
-            name: "Мстители Финал",
-            year: 2019,
-            genre: "Фантастика",
-            rating: 8.4,
-            poster: "images/endgame.webp",
-            description: "Герои пытаются спасти мир.",
-            watched: true,
-            actors: ["Роберт Дауни", "Крис Эванс", "Крис Хемсворт"]
-        },
-        {
-            name: "Черная Пантера",
-            year: 2018,
-            genre: "Боевик",
-            rating: 7.3,
-            poster: "images/blackpanther.jpg",
-            description: "Король защищает свою страну.",
-            watched: false,
-            actors: ["Чедвик Боузман", "Майкл Б. Джордан", "Лупита Нионго"]
-        },
-        {
-            name: "Джон Уик",
-            year: 2014,
-            genre: "Боевик",
-            rating: 7.4,
-            poster: "images/johnwick.webp",
-            description: "Бывший киллер решает отомстить.",
-            watched: true,
-            actors: ["Киану Ривз", "Майкл Нюквист", "Уиллем Дефо"]
-        },
-        {
-            name: "Джокер",
-            year: 2019,
-            genre: "Драма",
-            rating: 8.4,
-            poster: "images/joker.jpg",
-            description: "История появления Джокера.",
-            watched: false,
-            actors: ["Хоакин Феникс", "Роберт Де Ниро", "Зази Битц"]
-        },
-        {
-            name: "Челюсти",
-            year: 1975,
-            genre: "Триллер",
-            rating: 8.1,
-            poster: "images/jaws.jpg",
-            description: "Акула нападает на людей.",
-            watched: false,
-            actors: ["Рой Шайдер", "Роберт Шоу", "Ричард Дрейфус"]
-        },
-        {
-            name: "Мстители",
-            year: 2012,
-            genre: "Фантастика",
-            rating: 8.0,
-            poster: "images/avengers.jpg",
-            description: "Супергерои сражаются с Локи.",
-            watched: true,
-            actors: ["Роберт Дауни", "Крис Эванс", "Марк Руффало"]
-        },
-        {
-            name: "Властелин колец",
-            year: 2001,
-            genre: "Фэнтези",
-            rating: 8.9,
-            poster: "images/lotr.jpg",
-            description: "Хоббит отправляется уничтожить кольцо.",
-            watched: false,
-            actors: ["Элайджа Вуд", "Иэн Маккеллен", "Вигго Мортенсен"]
-        },
-        {
-            name: "Парк Юрского периода",
-            year: 1993,
-            genre: "Приключения",
-            rating: 8.2,
-            poster: "images/park.jpg",
-            description: "Ученые создают парк с динозаврами.",
-            watched: false,
-            actors: ["Сэм Нилл", "Лора Дерн", "Джефф Голдблюм"]
-        }
-    ];
-
-    let filter = "all";
-    let sorting = "name";
-
-    function filterFilms(a) {
-        filter = a;
-        showFilms();
-    }
-
-    function sortFilms(a) {
-        sorting = a;
-        showFilms();
-    }
-
-    function showFilms() {
-        let arr = [];
-        let viewed = 0;
-        let sum = 0;
-
-        for (let i = 0; i < films.length; i++) {
-            sum += films[i].rating;
-
-            if (films[i].watched) {
-                viewed++;
-            }
-
-            if (films[i].rating >= 8.5) {
-                films[i].color = "green";
-            } else {
-                films[i].color = "orange";
-            }
-
-            if (filter == "all") {
-                arr.push(films[i]);
-            }
-
-            if (filter == "yes" && films[i].watched) {
-                arr.push(films[i]);
-            }
-
-            if (filter == "no" && !films[i].watched) {
-                arr.push(films[i]);
-            }
+    <script>
+        if (localStorage.getItem('email')) {
+            location.href = 'user.html';
         }
 
-        if (sorting == "name") {
-            arr.sort(function(a, b) {
-                return a.name.localeCompare(b.name);
-            });
+        function signUp() {
+            let email = document.getElementById('email').value;
+            let password = document.getElementById('password').value;
+            let repeat = document.getElementById('repeat').value;
+            let valid = true;
+
+            document.getElementById('emailError').textContent = '';
+            document.getElementById('passwordError').textContent = '';
+            document.getElementById('repeatError').textContent = '';
+
+            if (!/^[a-zA-Z._-]{3,}@[a-zA-Z-]+(\.[a-zA-Z-]+)+$/.test(email)) {
+                document.getElementById('emailError').textContent = 'Wrong email address';
+                valid = false;
+            }
+
+            if (password.length < 6 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+                document.getElementById('passwordError').textContent = 'Wrong password';
+                valid = false;
+            }
+
+            if (repeat == '' || repeat != password) {
+                document.getElementById('repeatError').textContent = 'Passwords must match';
+                valid = false;
+            }
+
+            if (valid) {
+                localStorage.setItem('email', email);
+                localStorage.setItem('password', password);
+                location.href = 'user.html';
+            }
         }
-
-        if (sorting == "year") {
-            arr.sort(function(a, b) {
-                return b.year - a.year;
-            });
-        }
-
-        if (sorting == "rating") {
-            arr.sort(function(a, b) {
-                return b.rating - a.rating;
-            });
-        }
-
-        let data = {
-            films: arr,
-            total: films.length,
-            viewed: viewed,
-            average: (sum / films.length).toFixed(1)
-        };
-
-        let text = document.querySelector(".template").innerHTML;
-
-        document.querySelector(".result").innerHTML =
-            Mustache.render(text, data);
-    }
-
-    showFilms();
-</script>
-
+    </script>
 </body>
 </html>

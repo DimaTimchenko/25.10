@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User info</title>
+</head>
+<body>
+    <p>Hello, <span id="userEmail"></span>! <button onclick="exit()">Exit</button></p>
+    <hr>
+    <h2>User info</h2>
+    <form onsubmit="save(); return false;">
+        <p>First Name:<br>
+            <input type="text" id="firstName">
+            <span id="firstNameError"></span>
+        </p>
+        <p>Last Name:<br>
+            <input type="text" id="lastName">
+            <span id="lastNameError"></span>
+        </p>
+        <p>Year of birth:<br>
+            <input type="text" id="year">
+            <span id="yearError"></span>
+        </p>
+        <p>Gender:<br>
+            <select id="gender">
+                <option value="" hidden></option>
+                <option value="male">male</option>
+                <option value="female">female</option>
+            </select>
+            <span id="genderError"></span>
+        </p>
+        <p>Phone number:<br>
+            <input type="text" id="phone">
+            <span id="phoneError"></span>
+        </p>
+        <p>Skype:<br>
+            <input type="text" id="skype">
+            <span id="skypeError"></span>
+        </p>
+        <button type="submit">Save</button>
+    </form>
+
+    <script>
+        if (!localStorage.getItem('email')) {
+            location.href = 'index.html';
+        } else {
+            document.getElementById('userEmail').textContent = localStorage.getItem('email');
+            document.getElementById('firstName').value = localStorage.getItem('firstName') || '';
+            document.getElementById('lastName').value = localStorage.getItem('lastName') || '';
+            document.getElementById('year').value = localStorage.getItem('year') || '';
+            document.getElementById('gender').value = localStorage.getItem('gender') || '';
+            document.getElementById('phone').value = localStorage.getItem('phone') || '';
+            document.getElementById('skype').value = localStorage.getItem('skype') || '';
+        }
+
+        function exit() {
+            localStorage.clear();
+            location.href = 'index.html';
+        }
+
+        function save() {
+            let firstName = document.getElementById('firstName').value;
+            let lastName = document.getElementById('lastName').value;
+            let year = document.getElementById('year').value;
+            let gender = document.getElementById('gender').value;
+            let phone = document.getElementById('phone').value;
+            let skype = document.getElementById('skype').value;
+            let valid = true;
+
+            document.getElementById('firstNameError').textContent = '';
+            document.getElementById('lastNameError').textContent = '';
+            document.getElementById('yearError').textContent = '';
+            document.getElementById('genderError').textContent = '';
+            document.getElementById('phoneError').textContent = '';
+            document.getElementById('skypeError').textContent = '';
+
+            if (!/^\p{L}{1,20}$/u.test(firstName)) {
+                document.getElementById('firstNameError').textContent = 'Wrong first name';
+                valid = false;
+            }
+
+            if (!/^\p{L}{1,20}$/u.test(lastName)) {
+                document.getElementById('lastNameError').textContent = 'Wrong last name';
+                valid = false;
+            }
+
+            if (!/^[0-9]{4}$/.test(year) || year < 1900 || year > new Date().getFullYear()) {
+                document.getElementById('yearError').textContent = 'Wrong year';
+                valid = false;
+            }
+
+            if (gender == '') {
+                document.getElementById('genderError').textContent = 'Select gender';
+                valid = false;
+            }
+
+            let digits = phone.replace(/[^0-9]/g, '');
+            if (phone != '' && (!/^[0-9 ()-]+$/.test(phone) || digits.length < 10 || digits.length > 12)) {
+                document.getElementById('phoneError').textContent = 'Wrong phone number';
+                valid = false;
+            }
+
+            if (!/^[\p{L}0-9.-]*$/u.test(skype)) {
+                document.getElementById('skypeError').textContent = 'Wrong Skype';
+                valid = false;
+            }
+
+            if (valid) {
+                localStorage.setItem('firstName', firstName);
+                localStorage.setItem('lastName', lastName);
+                localStorage.setItem('year', year);
+                localStorage.setItem('gender', gender);
+                localStorage.setItem('phone', phone);
+                localStorage.setItem('skype', skype);
+            }
+        }
+    </script>
+</body>
+</html>
