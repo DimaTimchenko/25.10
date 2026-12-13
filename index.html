@@ -1,63 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Registration</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eee;
+            margin: 20px;
+        }
+
+        button {
+            padding: 8px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        #products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, 280px);
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 10px;
+        }
+
+        .card img {
+            width: 100%;
+            height: 230px;
+            object-fit: contain;
+        }
+
+        .price {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .old {
+            color: gray;
+            text-decoration: line-through;
+        }
+
+        .red {
+            background: red;
+            color: white;
+            padding: 5px;
+        }
+
+        input {
+            display: block;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        #loginForm, #adminPanel {
+            display: none;
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
 </head>
 <body>
-    <h2>Registration</h2>
-    <form onsubmit="signUp(); return false;">
-        <p>Email:<br>
-            <input type="text" id="email">
-            <span id="emailError"></span>
-        </p>
-        <p>Password:<br>
-            <input type="password" id="password">
-            <span id="passwordError"></span>
-        </p>
-        <p>Repeat:<br>
-            <input type="password" id="repeat">
-            <span id="repeatError"></span>
-        </p>
-        <button type="submit">Sign Up</button>
-    </form>
 
-    <script>
-        if (localStorage.getItem('email')) {
-            location.href = 'user.html';
-        }
+    <h1>Магазин мебели</h1>
 
-        function signUp() {
-            let email = document.getElementById('email').value;
-            let password = document.getElementById('password').value;
-            let repeat = document.getElementById('repeat').value;
-            let valid = true;
+    <button onclick="showLogin()">Админ</button>
 
-            document.getElementById('emailError').textContent = '';
-            document.getElementById('passwordError').textContent = '';
-            document.getElementById('repeatError').textContent = '';
+    <div id="loginForm">
+        <h3>Вход</h3>
+        <input type="text" id="login" placeholder="Логин">
+        <input type="password" id="password" placeholder="Пароль">
+        <button onclick="loginAdmin()">Войти</button>
+    </div>
 
-            if (!/^[a-zA-Z._-]{3,}@[a-zA-Z-]+(\.[a-zA-Z-]+)+$/.test(email)) {
-                document.getElementById('emailError').textContent = 'Wrong email address';
-                valid = false;
-            }
+    <div id="adminPanel">
+        <h2>Панель администратора</h2>
 
-            if (password.length < 6 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-                document.getElementById('passwordError').textContent = 'Wrong password';
-                valid = false;
-            }
+        <input type="text" id="name" placeholder="Название">
+        <input type="text" id="description" placeholder="Описание">
+        <input type="number" id="price" placeholder="Цена">
+        <input type="number" id="oldPrice" placeholder="Старая цена">
+        <input type="text" id="image" placeholder="Путь к картинке">
 
-            if (repeat == '' || repeat != password) {
-                document.getElementById('repeatError').textContent = 'Passwords must match';
-                valid = false;
-            }
+        <button onclick="addProduct()">Добавить</button>
+        <button onclick="closeAdmin()">Выйти</button>
 
-            if (valid) {
-                localStorage.setItem('email', email);
-                localStorage.setItem('password', password);
-                location.href = 'user.html';
-            }
-        }
-    </script>
+        <div id="adminProducts"></div>
+    </div>
+
+    <h2>Товары</h2>
+    <div id="products"></div>
+
+    <script src="js.js"></script>
 </body>
 </html>
