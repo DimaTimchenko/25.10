@@ -1,98 +1,82 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <style>
-        body {
-            font-family: Arial;
-            background: #eee;
-            margin: 20px;
-        }
-
-        button {
-            padding: 8px;
-            margin: 5px;
-            cursor: pointer;
-        }
-
-        #products {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, 280px);
-            gap: 15px;
-        }
-
-        .card {
-            background: white;
-            padding: 10px;
-        }
-
-        .card img {
-            width: 100%;
-            height: 230px;
-            object-fit: contain;
-        }
-
-        .price {
-            font-size: 23px;
-            font-weight: bold;
-        }
-
-        .old {
-            color: gray;
-            text-decoration: line-through;
-        }
-
-        .red {
-            background: red;
-            color: white;
-            padding: 5px;
-        }
-
-        input {
-            display: block;
-            padding: 8px;
-            margin: 8px 0;
-        }
-
-        #loginForm, #adminPanel {
-            display: none;
-            background: white;
-            padding: 15px;
-            margin: 15px 0;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Полка</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <h1>Магазин мебели</h1>
-
-    <button onclick="showLogin()">Админ</button>
-
-    <div id="loginForm">
-        <h3>Вход</h3>
-        <input type="text" id="login" placeholder="Логин">
-        <input type="password" id="password" placeholder="Пароль">
-        <button onclick="loginAdmin()">Войти</button>
+  <header class="top">
+    <h1>Полка</h1>
+    <div id="user-bar" class="bar" hidden>
+      <div id="user-avatar" class="avatar"></div>
+      <span id="user-name"></span>
+      <button id="profile-btn" type="button">Профиль</button>
+      <button id="logout-btn" type="button">Выйти</button>
     </div>
+  </header>
 
-    <div id="adminPanel">
-        <h2>Панель администратора</h2>
+  <section id="auth">
+    <h2>Вход</h2>
+    <form id="auth-form" class="auth-form">
+      <input id="auth-login" placeholder="Ник" required minlength="3" autocomplete="username">
+      <input id="auth-password" type="password" placeholder="Пароль" required minlength="4" autocomplete="current-password">
+      <div class="bar">
+        <button type="submit">Войти</button>
+        <button type="button" id="register-btn">Зарегистрироваться</button>
+      </div>
+    </form>
+    <p id="auth-message"></p>
+  </section>
 
-        <input type="text" id="name" placeholder="Название">
-        <input type="text" id="description" placeholder="Описание">
-        <input type="number" id="price" placeholder="Цена">
-        <input type="number" id="oldPrice" placeholder="Старая цена">
-        <input type="text" id="image" placeholder="Путь к картинке">
-
-        <button onclick="addProduct()">Добавить</button>
-        <button onclick="closeAdmin()">Выйти</button>
-
-        <div id="adminProducts"></div>
+  <section id="profile" hidden>
+    <h2>Профиль</h2>
+    <div class="profile-head">
+      <div id="profile-avatar" class="avatar big"></div>
+      <div class="auth-form">
+        <label>Фото профиля <input id="avatar-input" type="file" accept="image/*"></label>
+        <button id="avatar-remove" type="button">Убрать фото</button>
+      </div>
     </div>
+    <h3>Сменить ник</h3>
+    <form id="login-form" class="auth-form">
+      <input id="new-login" placeholder="Новый ник" required minlength="3" autocomplete="off">
+      <input id="login-password" type="password" placeholder="Пароль для подтверждения" required autocomplete="current-password">
+      <button type="submit">Сменить ник</button>
+    </form>
+    <p id="profile-message"></p>
+  </section>
 
-    <h2>Товары</h2>
-    <div id="products"></div>
+  <main id="app" hidden>
+    <h2>Найти и добавить</h2>
+    <form id="search-form" class="bar">
+      <select id="search-type">
+        <option value="game">Игра</option>
+        <option value="film">Фильм</option>
+        <option value="series">Сериал</option>
+        <option value="music">Музыка</option>
+      </select>
+      <input id="search-query" placeholder="Название" required>
+      <button type="submit">Найти</button>
+    </form>
+    <p id="message"></p>
+    <ul id="results"></ul>
 
-    <script src="js.js"></script>
+    <h2>Мои записи</h2>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Поиск по моим записям">
+      <select id="filter">
+        <option value="">Всё</option>
+        <option value="game">Игры</option>
+        <option value="film">Фильмы</option>
+        <option value="series">Сериалы</option>
+        <option value="music">Музыка</option>
+      </select>
+    </div>
+    <ul id="list"></ul>
+  </main>
+
+  <script src="js.js"></script>
 </body>
 </html>

@@ -1,139 +1,579 @@
-class Card {
-    constructor(name, description, price, oldPrice, image) {
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.oldPrice = oldPrice;
-        this.image = image;
+const OMDB_KEY = 'e0d9d715';
+const TYPE_NAMES = { game: 'Игра', film: 'Фильм', series: 'Сериал', music: 'Музыка' };
+const STATUS_NAMES = { plan: 'В планах', now: 'В процессе', done: 'Завершено', drop: 'Брошено' };
+const STARS = ['Без оценки', '★', '★★', '★★★', '★★★★', '★★★★★'];
+
+class Media {
+  constructor(title, year, type, cover) {
+    this.title = title;
+    this.year = year;
+    this.type = type;
+    this.cover = cover;
+  }
+}
+
+class Game extends Media {
+  constructor(title, year, cover) {
+    super(title, year, 'game', cover);
+  }
+}
+
+class Film extends Media {
+  constructor(title, year, cover) {
+    super(title, year, 'film', cover);
+  }
+}
+
+class Series extends Media {
+  constructor(title, year, cover) {
+    super(title, year, 'series', cover);
+  }
+}
+
+class Album extends Media {
+  constructor(title, year, cover) {
+    super(title, year, 'music', cover);
+  }
+}
+
+function createMedia(type, title, year, cover) {
+  if (type === 'game') return new Game(title, year, cover);
+  if (type === 'film') return new Film(title, year, cover);
+  if (type === 'series') return new Series(title, year, cover);
+  return new Album(title, year, cover);
+}
+
+function mediaInfo(media) {
+  return TYPE_NAMES[media.type] + (media.year ? ', ' + media.year : '');
+}
+
+class Entry {
+  constructor(media, date) {
+    this.media = media;
+    this.date = date || new Date().toISOString().slice(0, 10);
+    this.like = false;
+    this.stars = 0;
+    this.text = '';
+    this.status = 'plan';
+  }
+  toData() {
+    return {
+      type: this.media.type,
+      title: this.media.title,
+      year: this.media.year,
+      cover: this.media.cover,
+      date: this.date,
+      like: this.like,
+      stars: this.stars,
+      text: this.text,
+      status: this.status
+    };
+  }
+}
+
+function entryFromData(d) {
+  const entry = new Entry(createMedia(d.type, d.title, d.year, d.cover || ''), d.date);
+  entry.like = d.like;
+  entry.stars = d.stars;
+  entry.text = d.text;
+  entry.status = d.status;
+  return entry;
+}
+
+class AppStorage {
+  save(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+  load(key) {
+    const text = localStorage.getItem(key);
+    return text ? JSON.parse(text) : null;
+  }
+  remove(key) {
+    localStorage.removeItem(key);
+  }
+}
+
+class User {
+  constructor(login, salt, hash, avatar) {
+    this.login = login;
+    this.salt = salt;
+    this.hash = hash;
+    this.avatar = avatar || '';
+  }
+}
+
+class AuthService {
+  constructor(storage) {
+    this.storage = storage;
+  }
+
+  getUsers() {
+    return this.storage.load('users') || {};
+  }
+
+  hasUser(users, login) {
+    return Object.prototype.hasOwnProperty.call(users, login);
+  }
+
+  getUser(login) {
+    const users = this.getUsers();
+    return this.hasUser(users, login) ? users[login] : null;
+  }
+
+  toHex(bytes) {
+    return Array.from(bytes).map(function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  makeSalt() {
+    return this.toHex(crypto.getRandomValues(new Uint8Array(16)));
+  }
+
+  async makeHash(password, salt) {
+    const bytes = new TextEncoder().encode(salt + password);
+    const buffer = await crypto.subtle.digest('SHA-256', bytes);
+    return this.toHex(new Uint8Array(buffer));
+  }
+
+  async checkPassword(user, password) {
+    const hash = await this.makeHash(password, user.salt);
+    return hash === user.hash;
+  }
+
+  async register(login, password) {
+    const users = this.getUsers();
+    if (this.hasUser(users, login)) return false;
+    const salt = this.makeSalt();
+    const hash = await this.makeHash(password, salt);
+    users[login] = new User(login, salt, hash);
+    this.storage.save('users', users);
+    this.storage.save('session', login);
+    return true;
+  }
+
+  async login(login, password) {
+    const user = this.getUser(login);
+    if (!user || !(await this.checkPassword(user, password))) return false;
+    this.storage.save('session', login);
+    return true;
+  }
+
+  async changeLogin(oldLogin, newLogin, password) {
+    const users = this.getUsers();
+    if (newLogin === oldLogin || this.hasUser(users, newLogin)) return false;
+    const user = users[oldLogin];
+    if (!(await this.checkPassword(user, password))) return false;
+    users[newLogin] = new User(newLogin, user.salt, user.hash, user.avatar);
+    delete users[oldLogin];
+    this.storage.save('users', users);
+    const entries = this.storage.load('entries:' + oldLogin);
+    if (entries) {
+      this.storage.save('entries:' + newLogin, entries);
+      this.storage.remove('entries:' + oldLogin);
     }
+    this.storage.save('session', newLogin);
+    return true;
+  }
+
+  getAvatar(login) {
+    const user = this.getUser(login);
+    return user ? user.avatar : '';
+  }
+
+  setAvatar(login, dataUrl) {
+    const users = this.getUsers();
+    users[login].avatar = dataUrl;
+    this.storage.save('users', users);
+  }
+
+  logout() {
+    this.storage.remove('session');
+  }
+
+  getCurrent() {
+    const login = this.storage.load('session');
+    return login && this.getUser(login) ? login : null;
+  }
 }
 
-let cards = JSON.parse(localStorage.getItem("cards"));
-
-if (cards == null) {
-    cards = [
-        new Card("BISTRUP", "Стул обеденный оливковый/дуб", 60, 100, "img/6e8252728e491c1c49a9d0ad9e4e4b15629df06e.png"),
-        new Card("RYPESTARR", "Ковер черный", 60, 100, "img/8b4c6344c0c5ca66e2fa388c0a2d23e30e388b63.png"),
-        new Card("BISTRUP", "Стул обеденный коричневый", 60, 100, "img/9f9a91b697a8e4eea25c85b7be7e58ad7d2cf764.png"),
-        new Card("TARDRUP", "Комод из дуба", 60, 100, "img/72a32057dae42318ea237d8215d369ab1d456128.png")
-    ];
-
-    saveCards();
+class Library {
+  constructor(storage, key) {
+    this.storage = storage;
+    this.key = key;
+    this.entries = [];
+  }
+  load() {
+    const data = this.storage.load(this.key) || [];
+    this.entries = data.map(entryFromData);
+  }
+  save() {
+    this.storage.save(this.key, this.entries.map(function (e) {
+      return e.toData();
+    }));
+  }
+  has(media) {
+    return this.entries.some(function (e) {
+      return e.media.title === media.title && e.media.type === media.type && e.media.year === media.year;
+    });
+  }
+  add(entry) {
+    this.entries.push(entry);
+    this.save();
+  }
+  remove(entry) {
+    const i = this.entries.indexOf(entry);
+    if (i !== -1) this.entries.splice(i, 1);
+    this.save();
+  }
+  find(text, type) {
+    return this.entries.filter(function (e) {
+      const okText = e.media.title.toLowerCase().includes(text.toLowerCase());
+      const okType = type === '' || e.media.type === type;
+      return okText && okType;
+    });
+  }
 }
 
-function saveCards() {
-    localStorage.setItem("cards", JSON.stringify(cards));
+class ApiClient {
+  async search(type, query) {
+    const q = encodeURIComponent(query);
+    if (type === 'game') return this.searchGames(q);
+    if (type === 'series') return this.searchSeries(q);
+    if (type === 'film') return this.searchFilms(q);
+    return this.searchMusic(q);
+  }
+
+  async searchGames(q) {
+    const data = await this.getJson('https://www.cheapshark.com/api/1.0/games?limit=10&title=' + q);
+    return data.map(function (g) {
+      return createMedia('game', g.external, 0, g.thumb || '');
+    });
+  }
+
+  async searchFilms(q) {
+    const data = await this.getJson('https://www.omdbapi.com/?apikey=' + OMDB_KEY + '&type=movie&s=' + q);
+    if (data.Response === 'False') return [];
+    return data.Search.map(function (f) {
+      const year = Number(f.Year.slice(0, 4)) || 0;
+      const cover = f.Poster && f.Poster !== 'N/A' ? f.Poster : '';
+      return createMedia('film', f.Title, year, cover);
+    });
+  }
+
+  async searchSeries(q) {
+    const data = await this.getJson('https://api.tvmaze.com/search/shows?q=' + q);
+    return data.slice(0, 10).map(function (item) {
+      const show = item.show;
+      const year = show.premiered ? Number(show.premiered.slice(0, 4)) : 0;
+      const cover = show.image ? show.image.medium : '';
+      return createMedia('series', show.name, year, cover);
+    });
+  }
+
+  async searchMusic(q) {
+    const data = await this.getJson('https://itunes.apple.com/search?term=' + q + '&entity=album&limit=10');
+    return data.results.map(function (r) {
+      const year = r.releaseDate ? Number(r.releaseDate.slice(0, 4)) : 0;
+      const cover = (r.artworkUrl100 || '').replace('100x100', '300x300');
+      return createMedia('music', r.collectionName + ' — ' + r.artistName, year, cover);
+    });
+  }
+
+  async getJson(url) {
+    const response = await fetch(url);
+    return response.json();
+  }
 }
 
-function showProducts() {
-    let products = document.querySelector("#products");
-    products.innerHTML = "";
+const storage = new AppStorage();
+const auth = new AuthService(storage);
+const api = new ApiClient();
+let library = null;
+let currentLogin = null;
+let timer = null;
+let lastQuery = 0;
 
-    for (let i = 0; i < cards.length; i++) {
-        products.innerHTML += `
-            <div class="card">
-                <img src="${cards[i].image}">
-                <p><span class="red">-40%</span></p>
-                <p><b>${cards[i].name}</b></p>
-                <p>${cards[i].description}</p>
-                <p>★★★★★</p>
-                <p class="price">${cards[i].price}$</p>
-                <p class="old">${cards[i].oldPrice}$/шт.</p>
-                <p>Доставка</p>
-                <p>В наличии</p>
-            </div>
-        `;
-    }
+function $(id) {
+  return document.getElementById(id);
 }
 
-function showLogin() {
-    document.querySelector("#loginForm").style.display = "block";
+function make(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text) e.textContent = text;
+  return e;
 }
 
-function loginAdmin() {
-    let login = document.querySelector("#login").value;
-    let password = document.querySelector("#password").value;
+function makeCover(media) {
+  const img = make('img');
+  img.alt = '';
+  if (media.cover) img.src = media.cover;
+  return img;
+}
 
-    if (login == "admin" && password == "12345") {
-        document.querySelector("#loginForm").style.display = "none";
-        document.querySelector("#adminPanel").style.display = "block";
-        showAdminProducts();
+function makeSelect(options, value, onChange) {
+  const select = make('select');
+  Object.keys(options).forEach(function (key) {
+    const option = make('option', '', options[key]);
+    option.value = key;
+    option.selected = key === String(value);
+    select.append(option);
+  });
+  select.addEventListener('change', function () {
+    onChange(select.value);
+  });
+  return select;
+}
+
+function paintAvatar(element) {
+  const src = auth.getAvatar(currentLogin);
+  if (src) {
+    element.style.backgroundImage = 'url("' + src + '")';
+    element.textContent = '';
+  } else {
+    element.style.backgroundImage = '';
+    element.textContent = currentLogin.charAt(0).toUpperCase();
+  }
+}
+
+function paintProfile() {
+  $('user-name').textContent = currentLogin;
+  paintAvatar($('user-avatar'));
+  paintAvatar($('profile-avatar'));
+}
+
+function readAvatar(file) {
+  return new Promise(function (resolve) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const size = 160;
+      const canvas = make('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = url;
+  });
+}
+
+function showResults(found) {
+  const results = $('results');
+  results.innerHTML = '';
+  found.forEach(function (media) {
+    const li = make('li');
+    const body = make('div', 'body');
+    const add = make('button');
+    if (library.has(media)) {
+      add.textContent = 'Уже добавлено';
+      add.disabled = true;
     } else {
-        alert("Неправильный логин или пароль");
+      add.textContent = 'Добавить';
+      add.addEventListener('click', function () {
+        library.add(new Entry(media));
+        add.textContent = 'Добавлено';
+        add.disabled = true;
+        renderList();
+      });
     }
+    body.append(make('b', '', media.title), make('span', '', mediaInfo(media)), add);
+    li.append(makeCover(media), body);
+    results.append(li);
+  });
 }
 
-function showAdminProducts() {
-    let list = document.querySelector("#adminProducts");
-    list.innerHTML = "";
+function renderList() {
+  const list = $('list');
+  list.innerHTML = '';
+  const found = library.find($('search').value, $('filter').value);
 
-    for (let i = 0; i < cards.length; i++) {
-        list.innerHTML += `
-            <div class="card">
-                <h3>${cards[i].name}</h3>
-                <p>${cards[i].description}</p>
-                <p>${cards[i].price}$</p>
-                <button onclick="editProduct(${i})">Изменить</button>
-                <button onclick="deleteProduct(${i})">Удалить</button>
-            </div>
-        `;
-    }
+  if (found.length === 0) {
+    list.textContent = 'Пока ничего нет';
+    return;
+  }
+
+  found.forEach(function (entry) {
+    const li = make('li');
+    const body = make('div', 'body');
+    const controls = make('div', 'controls');
+
+    controls.append(makeSelect(STARS, entry.stars, function (v) {
+      entry.stars = Number(v);
+      library.save();
+    }));
+    controls.append(makeSelect(STATUS_NAMES, entry.status, function (v) {
+      entry.status = v;
+      library.save();
+    }));
+
+    const likeLabel = make('label');
+    const like = make('input');
+    like.type = 'checkbox';
+    like.checked = entry.like;
+    like.addEventListener('change', function () {
+      entry.like = like.checked;
+      library.save();
+    });
+    likeLabel.append(like, ' Любимое');
+    controls.append(likeLabel);
+
+    const text = make('textarea');
+    text.placeholder = 'Отзыв';
+    text.value = entry.text;
+    text.addEventListener('change', function () {
+      entry.text = text.value.trim();
+      library.save();
+    });
+
+    const del = make('button', '', 'Удалить');
+    del.addEventListener('click', function () {
+      library.remove(entry);
+      renderList();
+    });
+
+    body.append(make('b', '', entry.media.title), make('span', '', mediaInfo(entry.media)), controls, text, del);
+    li.append(makeCover(entry.media), body);
+    list.append(li);
+  });
 }
 
-function addProduct() {
-    let name = document.querySelector("#name").value;
-    let description = document.querySelector("#description").value;
-    let price = document.querySelector("#price").value;
-    let oldPrice = document.querySelector("#oldPrice").value;
-    let image = document.querySelector("#image").value;
+async function runSearch() {
+  const query = $('search-query').value.trim();
+  if (query.length < 2) {
+    $('results').innerHTML = '';
+    $('message').textContent = '';
+    return;
+  }
 
-    if (name == "" || description == "" || price == "" || oldPrice == "" || image == "") {
-        alert("Заполните все поля");
-        return;
-    }
+  const id = ++lastQuery;
+  $('message').textContent = 'Ищу...';
 
-    cards.push(new Card(name, description, price, oldPrice, image));
-
-    saveCards();
-    showProducts();
-    showAdminProducts();
-
-    document.querySelector("#name").value = "";
-    document.querySelector("#description").value = "";
-    document.querySelector("#price").value = "";
-    document.querySelector("#oldPrice").value = "";
-    document.querySelector("#image").value = "";
+  const found = await api.search($('search-type').value, query);
+  if (id !== lastQuery || !library) return;
+  $('message').textContent = found.length ? '' : 'Ничего не найдено';
+  showResults(found);
 }
 
-function editProduct(i) {
-    let name = prompt("Название", cards[i].name);
-    let description = prompt("Описание", cards[i].description);
-    let price = prompt("Цена", cards[i].price);
-    let oldPrice = prompt("Старая цена", cards[i].oldPrice);
-    let image = prompt("Картинка", cards[i].image);
-
-    if (name != null && description != null && price != null && oldPrice != null && image != null) {
-        cards[i].name = name;
-        cards[i].description = description;
-        cards[i].price = price;
-        cards[i].oldPrice = oldPrice;
-        cards[i].image = image;
-
-        saveCards();
-        showProducts();
-        showAdminProducts();
-    }
+function togglePage(showProfile) {
+  $('profile').hidden = !showProfile;
+  $('app').hidden = showProfile;
+  $('profile-btn').textContent = showProfile ? 'Назад' : 'Профиль';
+  $('profile-message').textContent = '';
+  $('login-form').reset();
 }
 
-function deleteProduct(i) {
-    cards.splice(i, 1);
-    saveCards();
-    showProducts();
-    showAdminProducts();
+function openLibrary(login) {
+  currentLogin = login;
+  library = new Library(storage, 'entries:' + login);
+  library.load();
 }
 
-function closeAdmin() {
-    document.querySelector("#adminPanel").style.display = "none";
+function showApp(login) {
+  openLibrary(login);
+  $('auth').hidden = true;
+  $('user-bar').hidden = false;
+  togglePage(false);
+  paintProfile();
+  $('results').innerHTML = '';
+  $('message').textContent = '';
+  $('search-query').value = '';
+  $('search').value = '';
+  $('filter').value = '';
+  renderList();
 }
 
-showProducts();
+function showAuth() {
+  library = null;
+  currentLogin = null;
+  lastQuery++;
+  $('auth').hidden = false;
+  $('app').hidden = true;
+  $('profile').hidden = true;
+  $('user-bar').hidden = true;
+  $('auth-form').reset();
+}
+
+async function submitAuth(action) {
+  const login = $('auth-login').value.trim();
+  const password = $('auth-password').value;
+  let ok;
+  if (action === 'register') {
+    ok = await auth.register(login, password);
+  } else {
+    ok = await auth.login(login, password);
+  }
+  if (ok) showApp(login);
+}
+
+$('auth-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  submitAuth('login');
+});
+
+$('register-btn').addEventListener('click', function () {
+  if ($('auth-form').reportValidity()) submitAuth('register');
+});
+
+$('logout-btn').addEventListener('click', function () {
+  auth.logout();
+  showAuth();
+});
+
+$('profile-btn').addEventListener('click', function () {
+  togglePage($('profile').hidden);
+});
+
+$('avatar-input').addEventListener('change', async function () {
+  const file = this.files[0];
+  if (!file) return;
+  const data = await readAvatar(file);
+  auth.setAvatar(currentLogin, data);
+  paintProfile();
+  $('profile-message').textContent = 'Фото обновлено';
+  this.value = '';
+});
+
+$('avatar-remove').addEventListener('click', function () {
+  auth.setAvatar(currentLogin, '');
+  paintProfile();
+  $('profile-message').textContent = 'Фото убрано';
+});
+
+$('login-form').addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const login = $('new-login').value.trim();
+  const ok = await auth.changeLogin(currentLogin, login, $('login-password').value);
+  if (!ok) return;
+  openLibrary(login);
+  renderList();
+  paintProfile();
+  $('login-form').reset();
+  $('profile-message').textContent = 'Ник изменён';
+});
+
+$('search-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  runSearch();
+});
+
+$('search-query').addEventListener('input', function () {
+  clearTimeout(timer);
+  timer = setTimeout(runSearch, 500);
+});
+
+$('search-type').addEventListener('change', runSearch);
+$('search').addEventListener('input', renderList);
+$('filter').addEventListener('change', renderList);
+
+const current = auth.getCurrent();
+if (current) {
+  showApp(current);
+} else {
+  showAuth();
+}
