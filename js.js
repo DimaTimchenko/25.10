@@ -1,7 +1,7 @@
 const OMDB_KEY = 'e0d9d715';
-const TYPE_NAMES = { game: 'Игра', film: 'Фильм', series: 'Сериал', music: 'Музыка' };
-const STATUS_NAMES = { plan: 'В планах', now: 'В процессе', done: 'Завершено', drop: 'Брошено' };
-const STARS = ['Без оценки', '★', '★★', '★★★', '★★★★', '★★★★★'];
+const TYPE_NAMES = { game: 'Game', film: 'Film', series: 'Series', music: 'Music' };
+const STATUS_NAMES = { plan: 'Planned', now: 'In progress', done: 'Completed', drop: 'Dropped' };
+const STARS = ['No rating', '★', '★★', '★★★', '★★★★', '★★★★★'];
 
 class Media {
   constructor(title, year, type, cover) {
@@ -305,11 +305,17 @@ function make(tag, className, text) {
   return e;
 }
 
-function makeCover(media) {
-  const img = make('img');
-  img.alt = '';
-  if (media.cover) img.src = media.cover;
-  return img;
+function makePoster(media) {
+  const poster = make('div', 'poster');
+  if (media.cover) {
+    const img = make('img');
+    img.alt = media.title;
+    img.src = media.cover;
+    poster.append(img);
+  } else {
+    poster.append(make('span', 'nocover', media.title));
+  }
+  return poster;
 }
 
 function makeSelect(options, value, onChange) {
@@ -339,7 +345,9 @@ function paintAvatar(element) {
 
 function paintProfile() {
   $('user-name').textContent = currentLogin;
+  $('hero-name').textContent = currentLogin;
   paintAvatar($('user-avatar'));
+  paintAvatar($('hero-avatar'));
   paintAvatar($('profile-avatar'));
 }
 
@@ -367,80 +375,114 @@ function showResults(found) {
   const results = $('results');
   results.innerHTML = '';
   found.forEach(function (media) {
-    const li = make('li');
-    const body = make('div', 'body');
+    const li = make('li', 'result');
+    const caption = make('div', 'caption');
     const add = make('button');
     if (library.has(media)) {
-      add.textContent = 'Уже добавлено';
+      add.textContent = 'Already added';
       add.disabled = true;
     } else {
-      add.textContent = 'Добавить';
+      add.textContent = 'Add';
       add.addEventListener('click', function () {
         library.add(new Entry(media));
-        add.textContent = 'Добавлено';
+        add.textContent = 'Added';
         add.disabled = true;
-        renderList();
+        renderLibrary();
       });
     }
-    body.append(make('b', '', media.title), make('span', '', mediaInfo(media)), add);
-    li.append(makeCover(media), body);
+    caption.append(make('b', '', media.title), make('span', '', mediaInfo(media)), add);
+    li.append(makePoster(media), caption);
     results.append(li);
   });
 }
 
-function renderList() {
-  const list = $('list');
-  list.innerHTML = '';
-  const found = library.find($('search').value, $('filter').value);
-
-  if (found.length === 0) {
-    list.textContent = 'Пока ничего нет';
+function fillGrid(grid, entries) {
+  grid.classList.toggle('empty', entries.length === 0);
+  if (entries.length === 0) {
+    grid.textContent = 'Nothing here yet';
     return;
   }
-
-  found.forEach(function (entry) {
-    const li = make('li');
-    const body = make('div', 'body');
-    const controls = make('div', 'controls');
-
-    controls.append(makeSelect(STARS, entry.stars, function (v) {
-      entry.stars = Number(v);
-      library.save();
-    }));
-    controls.append(makeSelect(STATUS_NAMES, entry.status, function (v) {
-      entry.status = v;
-      library.save();
-    }));
-
-    const likeLabel = make('label');
-    const like = make('input');
-    like.type = 'checkbox';
-    like.checked = entry.like;
-    like.addEventListener('change', function () {
-      entry.like = like.checked;
-      library.save();
+  grid.replaceChildren(...entries.map(function (entry) {
+    const li = make('li', 'tile');
+    li.title = entry.media.title;
+    li.append(makePoster(entry.media));
+    li.addEventListener('click', function () {
+      openDetails(entry);
     });
-    likeLabel.append(like, ' Любимое');
-    controls.append(likeLabel);
+    return li;
+  }));
+}
 
-    const text = make('textarea');
-    text.placeholder = 'Отзыв';
-    text.value = entry.text;
-    text.addEventListener('change', function () {
-      entry.text = text.value.trim();
-      library.save();
-    });
+function renderList() {
+  const found = library.find($('search').value, $('filter').value);
+  fillGrid($('list'), found.reverse());
+}
 
-    const del = make('button', '', 'Удалить');
-    del.addEventListener('click', function () {
-      library.remove(entry);
-      renderList();
-    });
-
-    body.append(make('b', '', entry.media.title), make('span', '', mediaInfo(entry.media)), controls, text, del);
-    li.append(makeCover(entry.media), body);
-    list.append(li);
+function renderLibrary() {
+  const newest = library.entries.slice().reverse();
+  const favorites = newest.filter(function (e) {
+    return e.like;
   });
+  const banner = favorites.concat(newest).find(function (e) {
+    return e.media.cover;
+  });
+  $('banner').style.setProperty('--cover', banner ? 'url("' + banner.media.cover + '")' : 'none');
+  $('hero-stats').textContent = newest.length + ' entries · ' + favorites.length + ' favorites';
+  fillGrid($('favorites'), favorites.slice(0, 6));
+  fillGrid($('recent'), newest.slice(0, 6));
+  renderList();
+}
+
+function openDetails(entry) {
+  const dialog = $('details');
+  const body = make('div', 'body');
+  const controls = make('div', 'controls');
+
+  controls.append(makeSelect(STARS, entry.stars, function (v) {
+    entry.stars = Number(v);
+    library.save();
+  }));
+  controls.append(makeSelect(STATUS_NAMES, entry.status, function (v) {
+    entry.status = v;
+    library.save();
+  }));
+
+  const likeLabel = make('label');
+  const like = make('input');
+  like.type = 'checkbox';
+  like.checked = entry.like;
+  like.addEventListener('change', function () {
+    entry.like = like.checked;
+    library.save();
+  });
+  likeLabel.append(like, ' Favorite');
+  controls.append(likeLabel);
+
+  const text = make('textarea');
+  text.placeholder = 'Review';
+  text.value = entry.text;
+  text.addEventListener('input', function () {
+    entry.text = text.value;
+    library.save();
+  });
+
+  const actions = make('div', 'actions');
+  const del = make('button', 'danger', 'Delete');
+  del.addEventListener('click', function () {
+    library.remove(entry);
+    dialog.close();
+  });
+  const close = make('button', '', 'Close');
+  close.addEventListener('click', function () {
+    dialog.close();
+  });
+  actions.append(del, close);
+
+  body.append(make('b', '', entry.media.title), make('span', '', mediaInfo(entry.media)), controls, text, actions);
+  const sheet = make('div', 'sheet');
+  sheet.append(makePoster(entry.media), body);
+  dialog.replaceChildren(sheet);
+  dialog.showModal();
 }
 
 async function runSearch() {
@@ -452,18 +494,18 @@ async function runSearch() {
   }
 
   const id = ++lastQuery;
-  $('message').textContent = 'Ищу...';
+  $('message').textContent = 'Searching...';
 
   const found = await api.search($('search-type').value, query);
   if (id !== lastQuery || !library) return;
-  $('message').textContent = found.length ? '' : 'Ничего не найдено';
+  $('message').textContent = found.length ? '' : 'No results';
   showResults(found);
 }
 
 function togglePage(showProfile) {
   $('profile').hidden = !showProfile;
   $('app').hidden = showProfile;
-  $('profile-btn').textContent = showProfile ? 'Назад' : 'Профиль';
+  $('profile-btn').textContent = showProfile ? 'Back' : 'Profile';
   $('profile-message').textContent = '';
   $('login-form').reset();
 }
@@ -478,6 +520,7 @@ function showApp(login) {
   openLibrary(login);
   $('auth').hidden = true;
   $('user-bar').hidden = false;
+  $('add-panel').hidden = true;
   togglePage(false);
   paintProfile();
   $('results').innerHTML = '';
@@ -485,7 +528,7 @@ function showApp(login) {
   $('search-query').value = '';
   $('search').value = '';
   $('filter').value = '';
-  renderList();
+  renderLibrary();
 }
 
 function showAuth() {
@@ -535,14 +578,14 @@ $('avatar-input').addEventListener('change', async function () {
   const data = await readAvatar(file);
   auth.setAvatar(currentLogin, data);
   paintProfile();
-  $('profile-message').textContent = 'Фото обновлено';
+  $('profile-message').textContent = 'Photo updated';
   this.value = '';
 });
 
 $('avatar-remove').addEventListener('click', function () {
   auth.setAvatar(currentLogin, '');
   paintProfile();
-  $('profile-message').textContent = 'Фото убрано';
+  $('profile-message').textContent = 'Photo removed';
 });
 
 $('login-form').addEventListener('submit', async function (event) {
@@ -551,10 +594,21 @@ $('login-form').addEventListener('submit', async function (event) {
   const ok = await auth.changeLogin(currentLogin, login, $('login-password').value);
   if (!ok) return;
   openLibrary(login);
-  renderList();
+  renderLibrary();
   paintProfile();
   $('login-form').reset();
-  $('profile-message').textContent = 'Ник изменён';
+  $('profile-message').textContent = 'Username changed';
+});
+
+$('add-toggle').addEventListener('click', function () {
+  $('add-panel').hidden = !$('add-panel').hidden;
+  if (!$('add-panel').hidden) $('search-query').focus();
+});
+
+$('details').addEventListener('close', renderLibrary);
+
+$('details').addEventListener('click', function (event) {
+  if (event.target === this) this.close();
 });
 
 $('search-form').addEventListener('submit', function (event) {

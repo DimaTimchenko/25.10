@@ -1,81 +1,102 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Полка</title>
+  <title>MediaLibrary</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
-    <h1>Полка</h1>
+    <h1>MediaLibrary</h1>
     <div id="user-bar" class="bar" hidden>
       <div id="user-avatar" class="avatar"></div>
       <span id="user-name"></span>
-      <button id="profile-btn" type="button">Профиль</button>
-      <button id="logout-btn" type="button">Выйти</button>
+      <button id="profile-btn" type="button">Profile</button>
+      <button id="logout-btn" type="button">Log out</button>
     </div>
   </header>
 
   <section id="auth">
-    <h2>Вход</h2>
+    <p class="intro">Track games, films, series and music. Build your own library.</p>
     <form id="auth-form" class="auth-form">
-      <input id="auth-login" placeholder="Ник" required minlength="3" autocomplete="username">
-      <input id="auth-password" type="password" placeholder="Пароль" required minlength="4" autocomplete="current-password">
-      <div class="bar">
-        <button type="submit">Войти</button>
-        <button type="button" id="register-btn">Зарегистрироваться</button>
-      </div>
+      <input id="auth-login" placeholder="Username" required minlength="3" autocomplete="username">
+      <input id="auth-password" type="password" placeholder="Password" required minlength="4" autocomplete="current-password">
+      <button type="submit" class="primary">Log in</button>
+      <button type="button" id="register-btn">Sign up</button>
     </form>
-    <p id="auth-message"></p>
   </section>
 
   <section id="profile" hidden>
-    <h2>Профиль</h2>
+    <h2>Profile</h2>
     <div class="profile-head">
       <div id="profile-avatar" class="avatar big"></div>
       <div class="auth-form">
-        <label>Фото профиля <input id="avatar-input" type="file" accept="image/*"></label>
-        <button id="avatar-remove" type="button">Убрать фото</button>
+        <label>Profile photo <input id="avatar-input" type="file" accept="image/*"></label>
+        <button id="avatar-remove" type="button">Remove photo</button>
       </div>
     </div>
-    <h3>Сменить ник</h3>
+    <h2>Change username</h2>
     <form id="login-form" class="auth-form">
-      <input id="new-login" placeholder="Новый ник" required minlength="3" autocomplete="off">
-      <input id="login-password" type="password" placeholder="Пароль для подтверждения" required autocomplete="current-password">
-      <button type="submit">Сменить ник</button>
+      <input id="new-login" placeholder="New username" required minlength="3" autocomplete="off">
+      <input id="login-password" type="password" placeholder="Confirm with password" required autocomplete="current-password">
+      <button type="submit" class="primary">Change username</button>
     </form>
     <p id="profile-message"></p>
   </section>
 
   <main id="app" hidden>
-    <h2>Найти и добавить</h2>
-    <form id="search-form" class="bar">
-      <select id="search-type">
-        <option value="game">Игра</option>
-        <option value="film">Фильм</option>
-        <option value="series">Сериал</option>
-        <option value="music">Музыка</option>
-      </select>
-      <input id="search-query" placeholder="Название" required>
-      <button type="submit">Найти</button>
-    </form>
-    <p id="message"></p>
-    <ul id="results"></ul>
-
-    <h2>Мои записи</h2>
-    <div class="bar">
-      <input id="search" type="search" placeholder="Поиск по моим записям">
-      <select id="filter">
-        <option value="">Всё</option>
-        <option value="game">Игры</option>
-        <option value="film">Фильмы</option>
-        <option value="series">Сериалы</option>
-        <option value="music">Музыка</option>
-      </select>
+    <div id="banner" class="banner"></div>
+    <div class="profile-hero">
+      <div id="hero-avatar" class="avatar big"></div>
+      <div id="hero-name" class="hero-name"></div>
+      <p id="hero-stats"></p>
+      <button id="add-toggle" type="button" class="primary">+ Add</button>
     </div>
-    <ul id="list"></ul>
+
+    <section id="add-panel" hidden>
+      <h2>Find and add</h2>
+      <form id="search-form" class="bar">
+        <select id="search-type">
+          <option value="game">Game</option>
+          <option value="film">Film</option>
+          <option value="series">Series</option>
+          <option value="music">Music</option>
+        </select>
+        <input id="search-query" placeholder="Title" required>
+        <button type="submit" class="primary">Search</button>
+      </form>
+      <p id="message"></p>
+      <ul id="results" class="grid"></ul>
+    </section>
+
+    <section>
+      <h2>Favorites</h2>
+      <ul id="favorites" class="grid"></ul>
+    </section>
+
+    <section>
+      <h2>Recent activity</h2>
+      <ul id="recent" class="grid"></ul>
+    </section>
+
+    <section>
+      <h2>All entries</h2>
+      <div class="bar">
+        <input id="search" type="search" placeholder="Search my entries">
+        <select id="filter">
+          <option value="">All</option>
+          <option value="game">Games</option>
+          <option value="film">Films</option>
+          <option value="series">Series</option>
+          <option value="music">Music</option>
+        </select>
+      </div>
+      <ul id="list" class="grid"></ul>
+    </section>
   </main>
+
+  <dialog id="details"></dialog>
 
   <script src="js.js"></script>
 </body>
