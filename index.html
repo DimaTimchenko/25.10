@@ -12,7 +12,7 @@
     <div id="user-bar" class="bar" hidden>
       <div id="user-avatar" class="avatar"></div>
       <span id="user-name"></span>
-      <button id="profile-btn" type="button">Profile</button>
+      <button id="profile-btn" type="button" aria-pressed="false">Edit profile</button>
       <button id="logout-btn" type="button">Log out</button>
     </div>
   </header>
@@ -25,24 +25,7 @@
       <button type="submit" class="primary">Log in</button>
       <button type="button" id="register-btn">Sign up</button>
     </form>
-  </section>
-
-  <section id="profile" hidden>
-    <h2>Profile</h2>
-    <div class="profile-head">
-      <div id="profile-avatar" class="avatar big"></div>
-      <div class="auth-form">
-        <label>Profile photo <input id="avatar-input" type="file" accept="image/*"></label>
-        <button id="avatar-remove" type="button">Remove photo</button>
-      </div>
-    </div>
-    <h2>Change username</h2>
-    <form id="login-form" class="auth-form">
-      <input id="new-login" placeholder="New username" required minlength="3" autocomplete="off">
-      <input id="login-password" type="password" placeholder="Confirm with password" required autocomplete="current-password">
-      <button type="submit" class="primary">Change username</button>
-    </form>
-    <p id="profile-message"></p>
+    <p id="auth-message" class="form-message" role="status" aria-live="polite"></p>
   </section>
 
   <main id="app" hidden>
@@ -51,49 +34,98 @@
       <div id="hero-avatar" class="avatar big"></div>
       <div id="hero-name" class="hero-name"></div>
       <p id="hero-stats"></p>
-      <button id="add-toggle" type="button" class="primary">+ Add</button>
+      <button id="add-toggle" type="button" class="primary" hidden>+ Add media</button>
     </div>
 
-    <section id="add-panel" hidden>
-      <h2>Find and add</h2>
-      <form id="search-form" class="bar">
-        <select id="search-type">
-          <option value="game">Game</option>
-          <option value="film">Film</option>
-          <option value="series">Series</option>
-          <option value="music">Music</option>
-        </select>
-        <input id="search-query" placeholder="Title" required>
-        <button type="submit" class="primary">Search</button>
-      </form>
-      <p id="message"></p>
-      <ul id="results" class="grid"></ul>
-    </section>
-
-    <section>
-      <h2>Favorites</h2>
-      <ul id="favorites" class="grid"></ul>
-    </section>
-
-    <section>
-      <h2>Recent activity</h2>
-      <ul id="recent" class="grid"></ul>
-    </section>
-
-    <section>
-      <h2>All entries</h2>
-      <div class="bar">
-        <input id="search" type="search" placeholder="Search my entries">
-        <select id="filter">
-          <option value="">All</option>
-          <option value="game">Games</option>
-          <option value="film">Films</option>
-          <option value="series">Series</option>
-          <option value="music">Music</option>
-        </select>
+    <section id="profile" class="profile-editor" hidden aria-label="Profile settings">
+      <div class="editor-title">
+        <div><span class="eyebrow">PROFILE SETTINGS</span><h2>Make it yours</h2></div>
+        <span class="editor-hint">Changes are saved to this browser</span>
       </div>
-      <ul id="list" class="grid"></ul>
+      <div class="editor-grid">
+        <div class="avatar-settings">
+          <div id="profile-avatar" class="avatar big"></div>
+          <div class="avatar-actions">
+            <label class="file-button">Choose photo<input id="avatar-input" type="file" accept="image/*"></label>
+            <button id="avatar-remove" type="button">Remove photo</button>
+          </div>
+        </div>
+        <div class="name-settings">
+          <h3>Username</h3>
+          <form id="login-form" class="auth-form">
+            <input id="new-login" placeholder="New username" required minlength="3" autocomplete="off">
+            <input id="login-password" type="password" placeholder="Confirm with password" required autocomplete="current-password">
+            <button type="submit" class="primary">Save username</button>
+          </form>
+          <p id="profile-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
     </section>
+
+    <div class="dashboard">
+      <aside class="side-column">
+        <section class="side-card">
+          <h2>My favorites</h2>
+          <ul id="favorites" class="grid"></ul>
+        </section>
+      </aside>
+
+      <div class="feed-column">
+        <section id="add-panel" class="panel add-panel" hidden>
+          <h2>Find something to add</h2>
+          <form id="search-form" class="bar">
+            <select id="search-type" aria-label="Media type">
+              <option value="game">Game</option>
+              <option value="film">Film</option>
+              <option value="series">Series</option>
+              <option value="music">Music</option>
+            </select>
+            <input id="search-query" placeholder="Search by title" required>
+            <button type="submit" class="primary">Search</button>
+          </form>
+          <p id="message"></p>
+          <ul id="results" class="grid"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div><span class="eyebrow">YOUR DIARY</span><h2>Recent activity</h2></div>
+            <span class="quiet">Latest first</span>
+          </div>
+          <ul id="recent" class="grid"></ul>
+        </section>
+
+        <section id="all-entries" class="panel all-panel">
+          <div class="section-heading"><div><span class="eyebrow">THE WHOLE COLLECTION</span><h2>All entries</h2></div></div>
+          <div class="bar">
+            <input id="search" type="search" placeholder="Search my entries">
+            <select id="filter" aria-label="Filter entries by type">
+              <option value="">All media</option>
+              <option value="game">Games</option>
+              <option value="film">Films</option>
+              <option value="series">Series</option>
+              <option value="music">Music</option>
+            </select>
+          </div>
+          <ul id="list" class="grid"></ul>
+        </section>
+      </div>
+
+      <aside class="type-column">
+        <section class="side-card">
+          <span class="eyebrow">BROWSE BY TYPE</span>
+          <h2>My media</h2>
+          <nav class="type-nav" aria-label="Filter library by media type">
+            <button type="button" data-filter=""> <span class="type-mark">✦</span> Everything</button>
+            <button type="button" data-filter="game"><span class="type-mark">G</span> Games</button>
+            <button type="button" data-filter="film"><span class="type-mark">F</span> Films</button>
+            <button type="button" data-filter="series"><span class="type-mark">S</span> TV shows</button>
+            <button type="button" data-filter="music"><span class="type-mark">♫</span> Music</button>
+          </nav>
+          <p class="side-note">One place for everything you watch, play and listen to.</p>
+        </section>
+      </aside>
+    </div>
   </main>
 
   <dialog id="details"></dialog>
