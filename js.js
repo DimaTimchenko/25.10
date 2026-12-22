@@ -13,35 +13,8 @@ class Media {
   }
 }
 
-class Game extends Media {
-  constructor(title, year, cover) {
-    super(title, year, 'game', cover);
-  }
-}
-
-class Film extends Media {
-  constructor(title, year, cover) {
-    super(title, year, 'film', cover);
-  }
-}
-
-class Series extends Media {
-  constructor(title, year, cover) {
-    super(title, year, 'series', cover);
-  }
-}
-
-class Album extends Media {
-  constructor(title, year, cover) {
-    super(title, year, 'music', cover);
-  }
-}
-
 function createMedia(type, title, year, cover) {
-  if (type === 'game') return new Game(title, year, cover);
-  if (type === 'film') return new Film(title, year, cover);
-  if (type === 'series') return new Series(title, year, cover);
-  return new Album(title, year, cover);
+  return new Media(title, year, TYPE_NAMES[type] ? type : 'music', cover);
 }
 
 function mediaInfo(media) {
@@ -101,11 +74,12 @@ class AppStorage {
 }
 
 class User {
-  constructor(login, salt, hash, avatar) {
+  constructor(login, salt, hash, avatar, banner) {
     this.login = login;
     this.salt = salt;
     this.hash = hash;
     this.avatar = avatar || '';
+    this.banner = banner || '';
   }
 }
 
@@ -171,13 +145,18 @@ class AuthService {
     if (newLogin === oldLogin || this.hasUser(users, newLogin)) return false;
     const user = users[oldLogin];
     if (!(await this.checkPassword(user, password))) return false;
-    users[newLogin] = new User(newLogin, user.salt, user.hash, user.avatar);
+    users[newLogin] = new User(newLogin, user.salt, user.hash, user.avatar, user.banner);
     delete users[oldLogin];
     this.storage.save('users', users);
     const entries = this.storage.load('entries:' + oldLogin);
     if (entries) {
       this.storage.save('entries:' + newLogin, entries);
       this.storage.remove('entries:' + oldLogin);
+    }
+    const tierLists = this.storage.load('tiers:' + oldLogin);
+    if (tierLists) {
+      this.storage.save('tiers:' + newLogin, tierLists);
+      this.storage.remove('tiers:' + oldLogin);
     }
     this.storage.save('session', newLogin);
     return true;
@@ -191,6 +170,17 @@ class AuthService {
   setAvatar(login, dataUrl) {
     const users = this.getUsers();
     users[login].avatar = dataUrl;
+    this.storage.save('users', users);
+  }
+
+  getBanner(login) {
+    const user = this.getUser(login);
+    return user ? user.banner || '' : '';
+  }
+
+  setBanner(login, dataUrl) {
+    const users = this.getUsers();
+    users[login].banner = dataUrl;
     this.storage.save('users', users);
   }
 
@@ -258,14 +248,14 @@ class ApiClient {
   }
 
   async searchGames(encodedQuery) {
-    const data = await this.getJson('https://www.cheapshark.com/api/1.0/games?limit=10&title=' + encodedQuery);
+    const data = await this.getJson('game', encodedQuery);
     return (Array.isArray(data) ? data : []).map(function (gameData) {
       return createMedia('game', gameData.external || gameData.internalName || 'Untitled game', 0, gameData.thumb || '');
     });
   }
 
   async searchFilms(encodedQuery) {
-    const data = await this.getJson('https://www.omdbapi.com/?apikey=' + OMDB_KEY + '&type=movie&s=' + encodedQuery);
+    const data = await this.getJson('film', encodedQuery);
     if (!data || data.Response === 'False' || !Array.isArray(data.Search)) return [];
     return data.Search.map(function (filmData) {
       const year = Number(String(filmData.Year || '').slice(0, 4)) || 0;
@@ -275,7 +265,7 @@ class ApiClient {
   }
 
   async searchSeries(encodedQuery) {
-    const data = await this.getJson('https://api.tvmaze.com/search/shows?q=' + encodedQuery);
+    const data = await this.getJson('series', encodedQuery);
     return (Array.isArray(data) ? data : []).slice(0, 10).map(function (item) {
       const show = item.show;
       const year = show.premiered ? Number(show.premiered.slice(0, 4)) : 0;
@@ -285,7 +275,7 @@ class ApiClient {
   }
 
   async searchMusic(encodedQuery) {
-    const data = await this.getJson('https://itunes.apple.com/search?term=' + encodedQuery + '&entity=album&limit=10');
+    const data = await this.getJson('music', encodedQuery);
     return (data && Array.isArray(data.results) ? data.results : []).map(function (albumData) {
       const year = albumData.releaseDate ? Number(albumData.releaseDate.slice(0, 4)) : 0;
       const cover = (albumData.artworkUrl100 || '').replace('100x100', '300x300');
@@ -293,21 +283,59 @@ class ApiClient {
     });
   }
 
-  async getJson(url) {
-    const response = await fetch(url);
+  async getJson(type, encodedQuery) {
+    if (type === 'music') return this.getMusicJson(encodedQuery);
+    const urls = {
+      game: `https://www.cheapshark.com/api/1.0/games?title=${encodedQuery}&limit=10`,
+      film: `https://www.omdbapi.com/?apikey=${encodeURIComponent(OMDB_KEY)}&type=movie&s=${encodedQuery}`,
+      series: `https://api.tvmaze.com/search/shows?q=${encodedQuery}`
+    };
+    const response = await fetch(urls[type], { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Media search request failed');
-    return response.json();
+    const data = await response.json();
+    if (data && data.Response === 'False' && !/not found|too many results/i.test(data.Error || '')) {
+      throw new Error('Media search request failed');
+    }
+    return data;
+  }
+
+  getMusicJson(encodedQuery) {
+    return new Promise(function (resolve, reject) {
+      const callback = 'mediaLibrarySearch_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      const script = document.createElement('script');
+      const timeout = setTimeout(function () {
+        cleanup();
+        reject(new Error('Music search timed out'));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timeout);
+        script.remove();
+        delete window[callback];
+      }
+
+      window[callback] = function (data) {
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = function () {
+        cleanup();
+        reject(new Error('Music search failed'));
+      };
+      script.src = `https://itunes.apple.com/search?term=${encodedQuery}&entity=album&limit=10&callback=${callback}`;
+      document.head.append(script);
+    });
   }
 }
 
 const storage = new AppStorage();
 const auth = new AuthService(storage);
 const api = new ApiClient();
-let library = null;       // библиотека текущего пользователя
-let currentLogin = null;  // ник текущего пользователя
-let editMode = false;     // режим просмотра не даёт случайно менять записи
-let timer = null;         // таймер для задержки поиска
-let lastQuery = 0;        // номер последнего поискового запроса
+let library = null;
+let currentLogin = null;
+let editMode = false;
+let timer = null;
+let lastQuery = 0;
 
 function $(id) {
   return document.getElementById(id);
@@ -325,6 +353,9 @@ function makePoster(media) {
   if (media.cover) {
     const img = make('img');
     img.alt = media.title;
+    img.addEventListener('error', function () {
+      poster.replaceChildren(make('span', 'nocover', media.title));
+    }, { once: true });
     img.src = media.cover;
     poster.append(img);
   } else {
@@ -395,6 +426,45 @@ function readAvatar(file) {
   });
 }
 
+function readBanner(file) {
+  return new Promise(function (resolve, reject) {
+    if (!file.type.startsWith('image/') || file.size > 12 * 1024 * 1024) {
+      reject(new Error('Choose an image smaller than 12 MB.'));
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = function () {
+      URL.revokeObjectURL(url);
+      const ratio = image.width / image.height;
+      if (image.width < 1200 || image.height < 400 || Math.abs(ratio - 3) > 0.15) {
+        reject(new Error('Use an image at least 1200 × 400 pixels with a 3:1 ratio.'));
+        return;
+      }
+      try {
+        const cropWidth = Math.min(image.width, image.height * 3);
+        const cropHeight = cropWidth / 3;
+        const width = Math.min(1800, Math.floor(cropWidth / 3) * 3);
+        const canvas = make('canvas');
+        canvas.width = width;
+        canvas.height = width / 3;
+        canvas.getContext('2d').drawImage(
+          image, (image.width - cropWidth) / 2, (image.height - cropHeight) / 2,
+          cropWidth, cropHeight, 0, 0, canvas.width, canvas.height
+        );
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      } catch (error) {
+        reject(new Error('Could not prepare this image.'));
+      }
+    };
+    image.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not open this image.'));
+    };
+    image.src = url;
+  });
+}
+
 function showResults(found) {
   const results = $('results');
   results.innerHTML = '';
@@ -441,6 +511,7 @@ function fillGrid(grid, entries, emptyMessage) {
     poster.append(make('span', 'badge status ' + entry.status, STATUS_NAMES[entry.status]));
 
     li.append(poster);
+    li.append(make('span', 'tile-title', entry.media.title));
     if (entry.text) {
       li.append(make('p', 'comment', entry.text.slice(0, MAX_REVIEW)));
     }
@@ -465,19 +536,66 @@ function updateTypeNav() {
   });
 }
 
+function renderRatings(entries) {
+  const rated = entries.filter(function (entry) { return entry.stars > 0; });
+  const counts = [1, 2, 3, 4, 5].map(function (stars) {
+    return rated.filter(function (entry) { return entry.stars === stars; }).length;
+  });
+  const largest = Math.max(1, ...counts);
+  const total = rated.reduce(function (sum, entry) { return sum + entry.stars; }, 0);
+  $('rating-count').textContent = rated.length + (rated.length === 1 ? ' rating' : ' ratings');
+  $('rating-average').textContent = rated.length ? (total / rated.length).toFixed(1) : '—';
+  $('rating-bars').replaceChildren(...counts.map(function (count, index) {
+    const bar = make('span', 'rating-bar');
+    bar.style.height = Math.max(4, count / largest * 36) + 'px';
+    bar.title = (index + 1) + ' stars: ' + count;
+    return bar;
+  }));
+
+  const reviews = entries.filter(function (entry) { return entry.text; }).slice(0, 5);
+  $('reviews').replaceChildren(...reviews.map(function (entry) {
+    const row = make('li', 'review-row');
+    const details = make('div', 'review-details');
+    details.append(make('b', '', entry.media.title));
+    if (entry.stars) details.append(make('span', 'review-stars', '★'.repeat(entry.stars)));
+    details.append(make('p', '', entry.text));
+    row.append(makePoster(entry.media), details);
+    return row;
+  }));
+  if (!reviews.length) $('reviews').append(make('li', 'note-empty', 'No reviews yet.'));
+}
+
 function renderLibrary() {
   const newest = library.entries.slice().reverse();
   const favorites = newest.filter(function (entry) {
     return entry.like;
   });
-  const banner = favorites.concat(newest).find(function (entry) {
+  const featured = favorites.concat(newest).find(function (entry) {
     return entry.media.cover;
   });
-  $('banner').style.setProperty('--cover', banner ? 'url("' + banner.media.cover + '")' : 'none');
+  const banner = auth.getBanner(currentLogin);
+  const cover = banner || (featured ? featured.media.cover : '');
+  $('banner').style.setProperty('--cover', cover ? 'url(' + JSON.stringify(cover) + ')' : 'none');
+  $('banner').classList.toggle('has-banner', Boolean(banner));
 
   $('hero-stats').textContent = newest.length + ' entries · ' + favorites.length + ' favorites';
-  fillGrid($('favorites'), favorites.slice(0, 6), 'Your favorite media will appear here.');
-  fillGrid($('recent'), newest.slice(0, 6), 'Add your first title to start a diary.');
+  const selectedType = $('filter').value;
+  const filtered = newest.filter(function (entry) {
+    return !selectedType || entry.media.type === selectedType;
+  });
+  const backlog = filtered.filter(function (entry) { return entry.status === 'plan'; });
+  const notes = filtered.filter(function (entry) { return entry.text; });
+  fillGrid($('favorites'), favorites.slice(0, 4), 'No favorites yet.');
+  fillGrid($('recent'), filtered.slice(0, 4), 'Add a title to start your diary.');
+  fillGrid($('backlog'), backlog.slice(0, 3), 'No planned titles.');
+  $('backlog-count').textContent = backlog.length;
+  $('notes').replaceChildren(...notes.slice(0, 4).map(function (entry) {
+    const item = make('li', 'note-item');
+    item.append(make('b', '', entry.media.title), make('p', '', entry.text), make('small', '', entry.date));
+    return item;
+  }));
+  if (!notes.length) $('notes').append(make('li', 'note-empty', 'No notes yet.'));
+  renderRatings(filtered);
   renderList();
 }
 
@@ -532,6 +650,7 @@ function openDetails(entry) {
 }
 
 async function runSearch() {
+  clearTimeout(timer);
   const id = ++lastQuery;
   const query = $('search-query').value.trim();
   if (query.length < 2) {
@@ -593,6 +712,7 @@ function showApp(login) {
   $('auth-form').reset();
   $('auth-message').textContent = '';
   renderLibrary();
+  window.dispatchEvent(new Event('profile-session-change'));
 }
 
 function showAuth() {
@@ -609,6 +729,7 @@ function showAuth() {
   $('profile-btn').textContent = 'Edit profile';
   $('auth-form').reset();
   $('auth-message').textContent = '';
+  window.dispatchEvent(new Event('profile-session-change'));
 }
 
 async function submitAuth(action) {
@@ -645,6 +766,10 @@ $('logout-btn').addEventListener('click', function () {
 $('profile-btn').addEventListener('click', function () {
   togglePage(!editMode);
 });
+document.querySelector('.brand-link').addEventListener('click', function () {
+  if (currentLogin && editMode) togglePage(false);
+  window.scrollTo(0, 0);
+});
 $('avatar-input').addEventListener('change', async function () {
   const file = this.files[0];
   if (!file) return;
@@ -670,6 +795,30 @@ $('avatar-remove').addEventListener('click', function () {
   auth.setAvatar(currentLogin, '');
   paintProfile();
   $('profile-message').textContent = 'Photo removed';
+});
+
+$('banner-input').addEventListener('change', async function () {
+  const file = this.files[0];
+  if (!file) return;
+  const login = currentLogin;
+  $('profile-message').textContent = '';
+  try {
+    const banner = await readBanner(file);
+    if (!editMode || currentLogin !== login) return;
+    auth.setBanner(login, banner);
+    renderLibrary();
+    $('profile-message').textContent = 'Banner updated';
+  } catch (error) {
+    $('profile-message').textContent = error.message || 'Could not save the banner.';
+  } finally {
+    this.value = '';
+  }
+});
+
+$('banner-remove').addEventListener('click', function () {
+  auth.setBanner(currentLogin, '');
+  renderLibrary();
+  $('profile-message').textContent = 'Banner removed';
 });
 $('login-form').addEventListener('submit', async function (event) {
   event.preventDefault();
@@ -706,18 +855,17 @@ $('search-form').addEventListener('submit', function (event) {
 });
 $('search-query').addEventListener('input', function () {
   clearTimeout(timer);
+  lastQuery++;
   timer = setTimeout(runSearch, 500);
 });
 
 $('search-type').addEventListener('change', runSearch);
 $('search').addEventListener('input', renderList);
-$('filter').addEventListener('change', renderList);
+$('filter').addEventListener('change', renderLibrary);
 document.querySelectorAll('[data-filter]').forEach(function (button) {
   button.addEventListener('click', function () {
     $('filter').value = button.dataset.filter;
-    renderList();
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('all-entries').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    renderLibrary();
   });
 });
 const current = auth.getCurrent();

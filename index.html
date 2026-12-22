@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="top">
-    <h1>MediaLibrary</h1>
+    <h1><a class="brand-link" href="#home" aria-label="MediaLibrary — home">MediaLibrary</a></h1>
     <div id="user-bar" class="bar" hidden>
       <div id="user-avatar" class="avatar"></div>
       <span id="user-name"></span>
@@ -29,12 +29,23 @@
   </section>
 
   <main id="app" hidden>
-    <div id="banner" class="banner"></div>
-    <div class="profile-hero">
-      <div id="hero-avatar" class="avatar big"></div>
-      <div id="hero-name" class="hero-name"></div>
-      <p id="hero-stats"></p>
-      <button id="add-toggle" type="button" class="primary" hidden>+ Add media</button>
+    <div class="profile-top">
+      <div id="banner" class="banner"></div>
+      <div class="profile-summary">
+        <div class="profile-hero">
+          <div id="hero-avatar" class="avatar big"></div>
+          <div class="hero-info">
+            <div class="hero-name" id="hero-name"></div>
+            <p class="hero-caption">Media collector</p>
+            <p id="hero-stats"></p>
+            <button id="add-toggle" type="button" class="primary" hidden>+ Add media</button>
+          </div>
+        </div>
+        <section class="favorites-strip">
+          <h2>Favorites</h2>
+          <ul id="favorites" class="grid"></ul>
+        </section>
+      </div>
     </div>
 
     <section id="profile" class="profile-editor" hidden aria-label="Profile settings">
@@ -60,16 +71,25 @@
           <p id="profile-message" role="status" aria-live="polite"></p>
         </div>
       </div>
+      <div class="banner-settings">
+        <h3>Profile banner</h3>
+        <p>Choose an image at least 1200 × 400 pixels, with a 3:1 ratio.</p>
+        <div class="banner-actions">
+          <label class="file-button">Choose banner<input id="banner-input" type="file" accept="image/*"></label>
+          <button id="banner-remove" type="button">Remove banner</button>
+        </div>
+      </div>
     </section>
 
+    <nav class="media-nav type-nav" aria-label="Filter library by media type">
+      <button type="button" data-filter="">All media</button>
+      <button type="button" data-filter="game">Games</button>
+      <button type="button" data-filter="film">Films</button>
+      <button type="button" data-filter="series">Series</button>
+      <button type="button" data-filter="music">Music</button>
+      <a class="tier-nav-link" href="#tier-lists">My tier lists</a>
+    </nav>
     <div class="dashboard">
-      <aside class="side-column">
-        <section class="side-card">
-          <h2>My favorites</h2>
-          <ul id="favorites" class="grid"></ul>
-        </section>
-      </aside>
-
       <div class="feed-column">
         <section id="add-panel" class="panel add-panel" hidden>
           <h2>Find something to add</h2>
@@ -95,6 +115,19 @@
           <ul id="recent" class="grid"></ul>
         </section>
 
+        <section class="panel rating-panel">
+          <div class="section-heading"><h2>Personal rating</h2></div>
+          <div class="rating-summary">
+            <div><span id="rating-count"></span><div id="rating-bars" class="rating-bars"></div></div>
+            <strong id="rating-average"></strong>
+          </div>
+        </section>
+
+        <section class="panel reviews-panel">
+          <div class="section-heading"><h2>Recent reviews</h2></div>
+          <ul id="reviews"></ul>
+        </section>
+
         <section id="all-entries" class="panel all-panel">
           <div class="section-heading"><div><span class="eyebrow">THE WHOLE COLLECTION</span><h2>All entries</h2></div></div>
           <div class="bar">
@@ -111,25 +144,103 @@
         </section>
       </div>
 
-      <aside class="type-column">
-        <section class="side-card">
-          <span class="eyebrow">BROWSE BY TYPE</span>
-          <h2>My media</h2>
-          <nav class="type-nav" aria-label="Filter library by media type">
-            <button type="button" data-filter=""> <span class="type-mark">✦</span> Everything</button>
-            <button type="button" data-filter="game"><span class="type-mark">G</span> Games</button>
-            <button type="button" data-filter="film"><span class="type-mark">F</span> Films</button>
-            <button type="button" data-filter="series"><span class="type-mark">S</span> TV shows</button>
-            <button type="button" data-filter="music"><span class="type-mark">♫</span> Music</button>
-          </nav>
-          <p class="side-note">One place for everything you watch, play and listen to.</p>
+      <aside class="profile-sidebar">
+        <section class="sidebar-section">
+          <h2>Backlog <span id="backlog-count"></span></h2>
+          <ul id="backlog" class="grid"></ul>
+        </section>
+        <section class="sidebar-section">
+          <h2>Notes</h2>
+          <ul id="notes"></ul>
         </section>
       </aside>
     </div>
   </main>
 
+  <main id="tier-page" class="tier-page" hidden>
+    <div id="tier-page-heading" class="tier-page-heading">
+      <div>
+        <a class="back-link" href="#home"><span aria-hidden="true">←</span> Back to profile</a>
+        <h2>My tier lists</h2>
+        <p>Create and arrange your favorite media.</p>
+      </div>
+      <button id="tier-new" class="primary" type="button">+ New tier list</button>
+    </div>
+    <p id="tier-message" role="status" aria-live="polite"></p>
+    <section id="tier-overview" class="tier-overview">
+      <h3>Latest tier lists</h3>
+      <div id="tier-previews" class="tier-previews"></div>
+    </section>
+    <section id="tier-editor" hidden>
+    <a class="back-link" href="#tier-lists"><span aria-hidden="true">←</span> Back to tier lists</a>
+    <h2 id="tier-editor-title" class="tier-editor-title"></h2>
+    <div class="tier-toolbar">
+      <form id="tier-name-form" class="bar">
+        <input id="tier-name" maxlength="60" required aria-label="Tier list name">
+        <button type="submit">Rename</button>
+      </form>
+      <button id="tier-delete" class="danger" type="button">Delete list</button>
+    </div>
+    <p class="tier-help">Drag cards between rows or select a card to move it.</p>
+    <div id="tier-board" class="tier-board"></div>
+    <section class="tier-add-panel">
+      <h3>Add media</h3>
+      <form id="tier-library-form" class="bar">
+        <select id="tier-library" aria-label="Media from your library" required></select>
+        <button type="submit">Add from library</button>
+      </form>
+      <details>
+        <summary>Add a custom card</summary>
+        <form id="tier-custom-form" class="tier-custom-form">
+          <input id="tier-custom-title" maxlength="100" placeholder="Title" required>
+          <select id="tier-custom-type" aria-label="Media type">
+            <option value="game">Game</option>
+            <option value="film">Film</option>
+            <option value="series">Series</option>
+            <option value="music">Music</option>
+            <option value="book">Book</option>
+            <option value="other">Other</option>
+          </select>
+          <label>Cover image <input id="tier-custom-image" type="file" accept="image/*"></label>
+          <button type="submit" class="primary">Add card</button>
+        </form>
+      </details>
+    </section>
+    </section>
+  </main>
+
+  <dialog id="tier-create-dialog" aria-labelledby="tier-create-heading">
+    <form id="tier-create-form" class="tier-create-form">
+      <h3 id="tier-create-heading">Create tier list</h3>
+      <label for="tier-create-name">List name</label>
+      <input id="tier-create-name" maxlength="60" placeholder="e.g. Favorite games" required>
+      <p id="tier-create-error" role="alert"></p>
+      <div class="bar">
+        <button id="tier-create-cancel" type="button">Cancel</button>
+        <button class="primary" type="submit">Create list</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tier-card-dialog">
+    <form id="tier-card-form" class="tier-card-form">
+      <h3 id="tier-card-name"></h3>
+      <label>Move to <select id="tier-card-row"></select></label>
+      <div class="bar">
+        <button id="tier-card-left" type="button">Move left</button>
+        <button id="tier-card-right" type="button">Move right</button>
+      </div>
+      <div class="bar">
+        <button id="tier-card-remove" class="danger" type="button">Remove card</button>
+        <button id="tier-card-cancel" type="button">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="details"></dialog>
 
   <script src="js.js"></script>
+  <script src="tiers.js"></script>
 </body>
 </html>
