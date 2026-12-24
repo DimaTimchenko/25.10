@@ -3,6 +3,56 @@ const TYPE_NAMES = { game: 'Game', film: 'Film', series: 'Series', music: 'Music
 const STATUS_NAMES = { plan: 'Planned', now: 'In progress', done: 'Completed', drop: 'Dropped' };
 const STARS = ['No rating', '★', '★★', '★★★', '★★★★', '★★★★★'];
 const MAX_REVIEW = 50;
+const THEMES = [
+  ['Forest', '#171c1e', '#20bd70'],
+  ['Ocean', '#111d2b', '#4ca9f5'],
+  ['Violet', '#20192e', '#b891ff'],
+  ['Rose', '#2b1923', '#ff83af'],
+  ['Sunset', '#2b1c19', '#ff9466'],
+  ['Amber', '#282117', '#f3bb52'],
+  ['Aqua', '#132628', '#47d8d0'],
+  ['Mint', '#172821', '#83e5b2'],
+  ['Lavender', '#222135', '#b5a5ef'],
+  ['Cherry', '#2c171d', '#ff617b'],
+  ['Cobalt', '#171c34', '#768dff'],
+  ['Lime', '#202718', '#b8df61'],
+  ['Copper', '#291e19', '#db956a'],
+  ['Ice', '#18252d', '#8bd9f5'],
+  ['Orchid', '#291a30', '#e395ed'],
+  ['Slate', '#202428', '#a4b8ca']
+];
+
+function applyTheme(name) {
+  const theme = THEMES.find(function (item) { return item[0] === name; }) || THEMES[0];
+  const root = document.documentElement;
+  root.style.setProperty('--bg', theme[1]);
+  root.style.setProperty('--accent', theme[2]);
+  document.querySelectorAll('.theme-option').forEach(function (button) {
+    button.setAttribute('aria-pressed', String(button.dataset.theme === theme[0]));
+  });
+}
+
+function showThemeOptions() {
+  const options = $('theme-options');
+  options.replaceChildren();
+  THEMES.forEach(function (theme) {
+    const button = make('button', 'theme-option', theme[0]);
+    button.type = 'button';
+    button.dataset.theme = theme[0];
+    button.style.setProperty('--swatch-bg', theme[1]);
+    button.style.setProperty('--swatch-accent', theme[2]);
+    button.addEventListener('click', function () {
+      try {
+        storage.save('theme:' + currentLogin, theme[0]);
+        applyTheme(theme[0]);
+      } catch (error) {
+        $('profile-message').textContent = 'Could not save the theme.';
+      }
+    });
+    options.append(button);
+  });
+  applyTheme(storage.load('theme:' + currentLogin));
+}
 
 class Media {
   constructor(title, year, type, cover) {
@@ -395,6 +445,7 @@ function paintProfile() {
   paintAvatar($('user-avatar'));
   paintAvatar($('hero-avatar'));
   paintAvatar($('profile-avatar'));
+  showThemeOptions();
 }
 
 function readAvatar(file) {
@@ -716,6 +767,7 @@ function showApp(login) {
 }
 
 function showAuth() {
+  applyTheme();
   library = null;
   currentLogin = null;
   editMode = false;
@@ -833,6 +885,11 @@ $('login-form').addEventListener('submit', async function (event) {
     return;
   }
 
+  const theme = storage.load('theme:' + currentLogin);
+  if (theme) {
+    storage.save('theme:' + login, theme);
+    storage.remove('theme:' + currentLogin);
+  }
   openLibrary(login);
   renderLibrary();
   paintProfile();

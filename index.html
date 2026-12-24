@@ -79,6 +79,10 @@
           <button id="banner-remove" type="button">Remove banner</button>
         </div>
       </div>
+      <section class="theme-settings" aria-labelledby="theme-heading">
+        <h3 id="theme-heading">Color theme</h3>
+        <div id="theme-options" class="theme-options"></div>
+      </section>
     </section>
 
     <nav class="media-nav type-nav" aria-label="Filter library by media type">
@@ -185,6 +189,18 @@
     <div id="tier-board" class="tier-board"></div>
     <section class="tier-add-panel">
       <h3>Add media</h3>
+      <form id="tier-search-form" class="bar tier-search-form">
+        <select id="tier-search-type" aria-label="Media type">
+          <option value="game">Game</option>
+          <option value="film">Film</option>
+          <option value="series">Series</option>
+          <option value="music">Music</option>
+        </select>
+        <input id="tier-search-query" type="search" placeholder="Search media by title" required>
+        <button class="primary" type="submit">Search</button>
+      </form>
+      <p id="tier-search-status" role="status" aria-live="polite"></p>
+      <div id="tier-search-results" class="tier-search-results"></div>
       <form id="tier-library-form" class="bar">
         <select id="tier-library" aria-label="Media from your library" required></select>
         <button type="submit">Add from library</button>
@@ -193,14 +209,17 @@
         <summary>Add a custom card</summary>
         <form id="tier-custom-form" class="tier-custom-form">
           <input id="tier-custom-title" maxlength="100" placeholder="Title" required>
-          <select id="tier-custom-type" aria-label="Media type">
-            <option value="game">Game</option>
-            <option value="film">Film</option>
-            <option value="series">Series</option>
-            <option value="music">Music</option>
-            <option value="book">Book</option>
-            <option value="other">Other</option>
-          </select>
+          <input id="tier-custom-type" aria-label="Media type" list="tier-media-types" value="Other" maxlength="40" required>
+          <datalist id="tier-media-types">
+            <option value="Game"></option>
+            <option value="Film"></option>
+            <option value="Series"></option>
+            <option value="Music"></option>
+            <option value="Anime"></option>
+            <option value="Manga"></option>
+            <option value="Comic"></option>
+            <option value="Podcast"></option>
+          </datalist>
           <label>Cover image <input id="tier-custom-image" type="file" accept="image/*"></label>
           <button type="submit" class="primary">Add card</button>
         </form>

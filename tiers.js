@@ -4,6 +4,8 @@ let activeTierId = '';
 let tierOwner = '';
 let draggingTierCard = '';
 let editingTierCard = '';
+let tierSearchResults = [];
+let tierSearchVersion = 0;
 
 function tierId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -168,6 +170,7 @@ function renderTierLists() {
   $('tier-board').hidden = !list;
   document.querySelector('.tier-add-panel').hidden = !list;
   renderTierBoard(list);
+  renderTierSearchResults();
 
   const available = library ? library.entries.map(function (entry, index) {
     return { media: entry.media, index: index };
@@ -185,6 +188,26 @@ function renderTierLists() {
     const option = make('option', '', 'No more library titles');
     $('tier-library').append(option);
   }
+}
+
+function renderTierSearchResults() {
+  const results = $('tier-search-results');
+  const list = activeTierList();
+  results.replaceChildren();
+  if (!list) return;
+  tierSearchResults.forEach(function (media) {
+    const key = mediaKey(media);
+    const added = list.cards.some(function (card) { return card.sourceKey === key; });
+    const result = make('div', 'tier-search-result');
+    const info = make('div', 'tier-search-info');
+    info.append(make('b', '', media.title), make('span', '', mediaInfo(media)));
+    const button = make('button', '', added ? 'Added' : 'Add to list');
+    button.type = 'button';
+    button.disabled = added;
+    button.addEventListener('click', function () { addTierCard(media, key); });
+    result.append(makePoster(media), info, button);
+    results.append(result);
+  });
 }
 
 function addTierCard(media, sourceKey) {
@@ -241,6 +264,11 @@ function reorderTierCard(direction) {
 }
 
 function renderTierRoute() {
+  tierSearchVersion++;
+  tierSearchResults = [];
+  $('tier-search-form').reset();
+  $('tier-search-status').textContent = '';
+  $('tier-search-results').replaceChildren();
   const route = location.hash.match(/^#tier-lists(?:\/([a-z0-9]+))?$/);
   const onTierPage = Boolean(route);
   $('tier-page').hidden = !currentLogin || !onTierPage;
@@ -316,6 +344,26 @@ $('tier-library-form').addEventListener('submit', function (event) {
   if (!library || $('tier-library').disabled) return;
   const entry = library.entries[Number($('tier-library').value)];
   if (entry) addTierCard(entry.media, mediaKey(entry.media));
+});
+$('tier-search-form').addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const query = $('tier-search-query').value.trim();
+  const listId = activeTierId;
+  if (!query || !listId) return;
+  const version = ++tierSearchVersion;
+  tierSearchResults = [];
+  renderTierSearchResults();
+  $('tier-search-status').textContent = 'Searching…';
+  try {
+    const found = await api.search($('tier-search-type').value, query);
+    if (version !== tierSearchVersion || listId !== activeTierId) return;
+    tierSearchResults = found;
+    $('tier-search-status').textContent = found.length ? '' : 'No results found.';
+    renderTierSearchResults();
+  } catch (error) {
+    if (version !== tierSearchVersion || listId !== activeTierId) return;
+    $('tier-search-status').textContent = 'Search is unavailable. Try again.';
+  }
 });
 $('tier-custom-form').addEventListener('submit', async function (event) {
   event.preventDefault();
